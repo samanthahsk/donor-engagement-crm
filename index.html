@@ -424,7 +424,8 @@
       yearFilter: "ALL",
       donorFilters: { onshore: "ALL", country: "ALL", language: "ALL", category: "ALL", rdMgr: "ALL" },
       drawerDonorId: null,
-      drawerTab: "overview"
+      drawerTab: "overview",
+      selectedMgrEmail: null
     };
 
     const formatHKD = (n) => "HK$ " + Number(n || 0).toLocaleString("en-HK");
@@ -911,6 +912,161 @@
       }
 
       if (tab === "rdManagers") {
+        const bounds = getPeriodBounds();
+        const getMgrDonors = (email) => state.data.donors.filter(d => d.accountManager === email);
+        const getMgrReceivedGifts = (email, applyYearFilter = false) => {
+          const donorIds = new Set(getMgrDonors(email).map(d => d.donorId));
+          return state.data.donations.filter(g => donorIds.has(g.donorId) && g.status === "Received" && (!applyYearFilter || matchesSelectedYear(g.date)));
+        };
+
+        const selectedMgr = state.selectedMgrEmail
+          ? state.data.rdManagers.find(m => m.email === state.selectedMgrEmail)
+          : null;
+
+        let detailHtml = "";
+        if (selectedMgr) {
+          const mDonors = getMgrDonors(selectedMgr.email);
+          const allGifts = getMgrReceivedGifts(selectedMgr.email, false);
+          const filteredGifts = getMgrReceivedGifts(selectedMgr.email, true);
+
+          // Group all received gifts by Fiscal Year (Oct 1 - Sep 30)
+          const fyMap = {};
+          allGifts.forEach(g => {
+            const fy = getFiscalYear(g.date);
+            if (!fy) return;
+            if (!fyMap[fy]) fyMap[fy] = { fy, total: 0, count: 0 };
+            fyMap[fy].total += Number(g.amount);
+            fyMap[fy].count += 1;
+          });
+          const fyList = Object.values(fyMap).sort((a, b) => b.fy - a.fy);
+          const totalAll = allGifts.reduce((s, g) => s + Number(g.amount), 0);
+
+          detailHtml = `
+            <div class="mt-4 bg-[var(--card)] border border-[var(--primary)]/40 rounded-xl overflow-hidden shadow-sm">
+              <div class="px-4 py-3 bg-[var(--content)] border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-mono text-xs px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-semibold">${selectedMgr.staffId}</span>
+                    <h3 class="text-sm font-semibold">${selectedMgr.name}</h3>
+                    ${pill(selectedMgr.accessRight)}
+                  </div>
+                  <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${selectedMgr.email}</div>
+                </div>
+                <button type="button" data-close-mgr class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-medium hover:bg-[var(--background)] cursor-pointer">
+                  Close
+                </button>
+              </div>
+
+              <div class="p-4 space-y-4">
+                <!-- Fiscal Year Donation Summary -->
+                <div class="space-y-2">
+                  <div class="text-xs font-semibold text-[var(--muted-foreground)]">Donations Received by Fiscal Year (Oct 1 – Sep 30)</div>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    ${fyList.length ? fyList.map(item => `
+                      <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-3">
+                        <div class="text-xs text-[var(--muted-foreground)]">FY${item.fy} (Oct ${item.fy - 1}–Sep ${item.fy})</div>
+                        <div class="text-base font-semibold text-[var(--success)] tabular-nums mt-0.5">${formatHKD(item.total)}</div>
+                        <div class="text-xs text-[var(--muted-foreground)]">${item.count} received gift(s)</div>
+                      </div>
+                    `).join("") : `
+                      <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-3 text-xs text-[var(--muted-foreground)] sm:col-span-3">
+                        No received donations recorded yet for this Account Manager.
+                      </div>
+                    `}
+                    ${fyList.length ? `
+                      <div class="bg-[var(--content)]/60 border border-[var(--border)] rounded-lg p-3">
+                        <div class="text-xs text-[var(--muted-foreground)]">All Fiscal Years Total</div>
+                        <div class="text-base font-semibold tabular-nums mt-0.5">${formatHKD(totalAll)}</div>
+                        <div class="text-xs text-[var(--muted-foreground)]">${allGifts.length} received gift(s)</div>
+                      </div>
+                    ` : ""}
+                  </div>
+                </div>
+
+                <!-- Assigned Donors -->
+                <div class="space-y-2">
+                  <div class="text-xs font-semibold text-[var(--muted-foreground)]">Assigned Donors (${mDonors.length})</div>
+                  ${mDonors.length === 0 ? `
+                    <div class="text-xs text-[var(--muted-foreground)] bg-[var(--background)] border border-[var(--border)] rounded-lg p-3">No donors assigned.</div>
+                  ` : `
+                    <div class="border border-[var(--border)] rounded-lg overflow-hidden">
+                      <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                          <thead>
+                            <tr class="bg-[var(--content)] border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                              <th class="px-3 py-2 font-semibold whitespace-nowrap">Client No.</th>
+                              <th class="px-3 py-2 font-semibold whitespace-nowrap">Name / Chinese Name</th>
+                              <th class="px-3 py-2 font-semibold whitespace-nowrap">Category</th>
+                              <th class="px-3 py-2 font-semibold whitespace-nowrap">Stage</th>
+                              <th class="px-3 py-2 font-semibold text-right whitespace-nowrap">${bounds ? `${bounds.label} Received` : "FY2026 / FY2027"}</th>
+                              <th class="px-3 py-2 font-semibold text-right whitespace-nowrap">Lifetime Giving</th>
+                            </tr>
+                          </thead>
+                          <tbody class="divide-y divide-[var(--border)]">
+                            ${mDonors.map(d => {
+                              const tFull = computeDonorTotals(d, false);
+                              const dPeriodGifts = state.data.donations.filter(g => g.donorId === d.donorId && g.status === "Received" && (!bounds || matchesSelectedYear(g.date)));
+                              const dPeriodSum = dPeriodGifts.reduce((s, g) => s + Number(g.amount), 0);
+                              return `
+                                <tr class="hover:bg-[var(--content)]/50">
+                                  <td class="px-3 py-2">${donorLinkBtn(d.donorId)}</td>
+                                  <td class="px-3 py-2 whitespace-nowrap">
+                                    <div class="font-medium">${getDonorDisplayName(d)}</div>
+                                    <div class="text-xs text-[var(--muted-foreground)]">${d.chineseName || d.org || d.donorType}</div>
+                                  </td>
+                                  <td class="px-3 py-2 whitespace-nowrap">${d.donorCategory}</td>
+                                  <td class="px-3 py-2">${pill(d.stage)}</td>
+                                  <td class="px-3 py-2 text-right font-semibold text-[var(--success)] tabular-nums whitespace-nowrap">${formatHKD(dPeriodSum)}</td>
+                                  <td class="px-3 py-2 text-right tabular-nums whitespace-nowrap">${formatHKD(tFull.total)}</td>
+                                </tr>
+                              `;
+                            }).join("")}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  `}
+                </div>
+
+                <!-- Received Donations List -->
+                ${filteredGifts.length ? `
+                  <div class="space-y-2">
+                    <div class="text-xs font-semibold text-[var(--muted-foreground)]">Received Donations Detail${bounds ? ` (${bounds.label})` : ""}</div>
+                    <div class="border border-[var(--border)] rounded-lg overflow-hidden">
+                      <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                          <thead>
+                            <tr class="bg-[var(--content)] border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                              <th class="px-3 py-2 font-semibold whitespace-nowrap">Ref</th>
+                              <th class="px-3 py-2 font-semibold whitespace-nowrap">Client No.</th>
+                              <th class="px-3 py-2 font-semibold whitespace-nowrap">Project (PBAS)</th>
+                              <th class="px-3 py-2 font-semibold whitespace-nowrap">Date</th>
+                              <th class="px-3 py-2 font-semibold whitespace-nowrap">Fiscal Year</th>
+                              <th class="px-3 py-2 font-semibold text-right whitespace-nowrap">Amount</th>
+                            </tr>
+                          </thead>
+                          <tbody class="divide-y divide-[var(--border)]">
+                            ${filteredGifts.map(g => `
+                              <tr class="hover:bg-[var(--content)]/50">
+                                <td class="px-3 py-2 font-mono">${g.ref}</td>
+                                <td class="px-3 py-2">${donorLinkBtn(g.donorId, true)}</td>
+                                <td class="px-3 py-2 font-mono">${g.project}</td>
+                                <td class="px-3 py-2 tabular-nums text-[var(--muted-foreground)]">${g.date}</td>
+                                <td class="px-3 py-2 font-mono text-[var(--link)]">FY${getFiscalYear(g.date)}</td>
+                                <td class="px-3 py-2 text-right font-semibold tabular-nums text-[var(--success)]">${formatHKD(g.amount)}</td>
+                              </tr>
+                            `).join("")}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                ` : ""}
+              </div>
+            </div>
+          `;
+        }
+
         container.innerHTML = `
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
             <div class="overflow-x-auto">
@@ -922,22 +1078,34 @@
                     <th class="px-3 py-2.5 font-semibold">Staff Email</th>
                     <th class="px-3 py-2.5 font-semibold">Access Right (Admin?)</th>
                     <th class="px-3 py-2.5 font-semibold text-right">Assigned Donors</th>
+                    <th class="px-3 py-2.5 font-semibold text-right">${bounds ? `${bounds.label} Received` : "Donation Received"}</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-[var(--border)]">
-                  ${state.data.rdManagers.map(m => `
-                    <tr class="hover:bg-[var(--content)]/60">
-                      <td class="px-3 py-2.5 font-mono font-semibold">${m.staffId}</td>
-                      <td class="px-3 py-2.5 font-medium">${m.name}</td>
-                      <td class="px-3 py-2.5 text-[var(--muted-foreground)]">${m.email}</td>
-                      <td class="px-3 py-2.5">${pill(m.accessRight)}</td>
-                      <td class="px-3 py-2.5 text-right tabular-nums">${state.data.donors.filter(d => d.accountManager === m.email).length}</td>
-                    </tr>
-                  `).join("")}
+                  ${state.data.rdManagers.map(m => {
+                    const count = getMgrDonors(m.email).length;
+                    const recSum = getMgrReceivedGifts(m.email, !!bounds).reduce((s, g) => s + Number(g.amount), 0);
+                    const isSelected = state.selectedMgrEmail === m.email;
+                    return `
+                      <tr class="${isSelected ? "bg-[var(--content)]/70" : "hover:bg-[var(--content)]/50"} transition">
+                        <td class="px-3 py-2.5 font-mono font-semibold">${m.staffId}</td>
+                        <td class="px-3 py-2.5 font-medium">
+                          <button type="button" data-open-mgr="${m.email}" class="text-[var(--link)] hover:underline font-semibold cursor-pointer text-left">
+                            ${m.name}
+                          </button>
+                        </td>
+                        <td class="px-3 py-2.5 text-[var(--muted-foreground)]">${m.email}</td>
+                        <td class="px-3 py-2.5">${pill(m.accessRight)}</td>
+                        <td class="px-3 py-2.5 text-right tabular-nums">${count}</td>
+                        <td class="px-3 py-2.5 text-right font-semibold tabular-nums text-[var(--success)]">${formatHKD(recSum)}</td>
+                      </tr>
+                    `;
+                  }).join("")}
                 </tbody>
               </table>
             </div>
           </div>
+          ${detailHtml}
         `;
         return;
       }
@@ -1297,6 +1465,17 @@
 
       const openDonorBtn = e.target.closest("[data-open-donor]");
       if (openDonorBtn) { state.drawerDonorId = openDonorBtn.dataset.openDonor; state.drawerTab = "overview"; renderDrawer(); return; }
+
+      const openMgrBtn = e.target.closest("[data-open-mgr]");
+      if (openMgrBtn) {
+        const email = openMgrBtn.dataset.openMgr;
+        state.selectedMgrEmail = state.selectedMgrEmail === email ? null : email;
+        renderMain();
+        return;
+      }
+
+      const closeMgrBtn = e.target.closest("[data-close-mgr]");
+      if (closeMgrBtn) { state.selectedMgrEmail = null; renderMain(); return; }
 
       const dTabBtn = e.target.closest("[data-drawer-tab]");
       if (dTabBtn) { state.drawerTab = dTabBtn.dataset.drawerTab; renderDrawer(); return; }
@@ -1674,7 +1853,14 @@
       "Donor (Lookup → Client Number / Donor ID)": "捐赠者 (关联客户编号 / Donor ID)",
       "Cancel": "取消",
       "Save Record": "保存记录",
-      "No matching donors found.": "未找到匹配的捐赠者。"
+      "No matching donors found.": "未找到匹配的捐赠者。",
+      "Donations Received by Fiscal Year (Oct 1 – Sep 30)": "按财年统计已收捐款 (10月1日 – 次年9月30日)",
+      "All Fiscal Years Total": "全部财年合计",
+      "No received donations recorded yet for this Account Manager.": "该客户经理名下暂无已收捐款记录。",
+      "No donors assigned.": "暂无分配的捐赠者。",
+      "Received Donations Detail": "已收捐款明细",
+      "Fiscal Year": "财年",
+      "FY2026 / FY2027": "已收捐款"
     };
 
     function translateZh(str) {
@@ -1682,6 +1868,10 @@
       if (!trimmed) return str;
       if (ZH_EXACT[trimmed]) return str.replace(trimmed, ZH_EXACT[trimmed]);
       let out = trimmed;
+      out = out.replace(/^Assigned Donors \((\d+)\)$/, "负责捐赠者 ($1)");
+      out = out.replace(/^Received Donations Detail \((FY\d+|CY \d+)\)$/, "已收捐款明细 ($1)");
+      out = out.replace(/^(FY\d+|CY \d+) Received$/, "$1 已收捐款");
+      out = out.replace(/^(\d+) received gift\(s\)$/, "$1 笔已收捐款");
       out = out.replace(/^Last donation is ~1 year ago \((\d+)\)$/, "距上次捐赠约满一年 ($1)");
       out = out.replace(/^Overdue or due in 1 month \((\d+)\)$/, "已逾期或1个月内到期 ($1)");
       out = out.replace(/^OVERDUE \((.+)\)$/, "已逾期 ($1)");
