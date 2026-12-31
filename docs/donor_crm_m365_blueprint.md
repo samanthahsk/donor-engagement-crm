@@ -100,7 +100,7 @@ erDiagram
 
 | Internal Name | Display Name | Column Type | Settings / Choices | Indexed? |
 | :--- | :--- | :--- | :--- | :---: |
-| `Title` (renamed) | Staff ID | Single line of text | Required, unique (e.g., `STF-001`) | Yes |
+| `Title` (renamed) | Staff ID | Single line of text | Required, unique, **6 digits** (e.g., `100001`) | Yes |
 | `StaffName` | Staff Name | Single line of text | Display name | No |
 | `StaffEmail` | Staff Email | Single line of text | M365 email address | Yes |
 | `AccessRight` | Access Right (Admin?) | Choice | `Admin`, `Relationship Manager`, `Read-Only` | Yes |
