@@ -264,7 +264,7 @@
             bpsLatest: "Completed (2026)", ddLatest: "Cleared (2026)", referral: "Board Member",
             interests: ["Education", "Disaster Relief", "Hardware"],
             requirements: ["Reporting", "Annual Briefing", "Plaque"],
-            annualReportAck: true,
+            annualReportAck: true, arAckReviewed: "2026-11-12",
             firstGiftDate: "2024-03-15", lastGiftDate: "2026-10-12", lastContactDate: "2026-11-20",
             optIn: "Yes", consentFile: { name: "D-0001_Consent_2026.pdf", type: "application/pdf", size: "148 KB", uploadedAt: "2026-03-15", url: null },
             notes: "Prefers annual impact report and Q4 briefing call.",
@@ -281,7 +281,7 @@
             bpsLatest: "Completed (2026)", ddLatest: "Cleared (2026)", referral: "Direct",
             interests: ["Disaster Relief", "Health", "Software"],
             requirements: ["Reporting", "Video"],
-            annualReportAck: true,
+            annualReportAck: true, arAckReviewed: "2026-11-18",
             firstGiftDate: "2025-06-01", lastGiftDate: "2026-08-20", lastContactDate: "2026-10-05",
             optIn: "Yes", consentFile: null, notes: "Met at 2025 Charity Gala. Open to matching gift inquiry.",
             basePriorGifts: 0, basePriorCount: 0
@@ -297,7 +297,7 @@
             bpsLatest: "Completed (2026)", ddLatest: "Cleared (2026)", referral: "Executive Director",
             interests: ["Education", "General", "Software"],
             requirements: ["Reporting", "Site Visit", "Plaque"],
-            annualReportAck: true,
+            annualReportAck: true, arAckReviewed: "2026-11-20",
             firstGiftDate: "2024-09-01", lastGiftDate: "2026-09-01", lastContactDate: "2026-12-01",
             optIn: "Yes", consentFile: null, notes: "Annual grant cycle closes each July. Requires financial summary.",
             basePriorGifts: 0, basePriorCount: 1
@@ -313,7 +313,7 @@
             bpsLatest: "Not Started", ddLatest: "Not Started", referral: "Website",
             interests: ["Disaster Relief"],
             requirements: ["Reporting"],
-            annualReportAck: false,
+            annualReportAck: false, arAckReviewed: "2025-11-15",
             firstGiftDate: "2026-01-12", lastGiftDate: "2026-01-12", lastContactDate: "2026-03-01",
             optIn: "Yes", consentFile: null, notes: "Subscribed to newsletter after emergency appeal. ~1 yr since last gift (Ask Alert demo).",
             basePriorGifts: 0, basePriorCount: 0
@@ -329,7 +329,7 @@
             bpsLatest: "In Progress (2026)", ddLatest: "In Progress (2026)", referral: "Chamber of Commerce",
             interests: ["Education", "Health", "Hardware"],
             requirements: ["Reporting", "Video", "Site Visit"],
-            annualReportAck: false,
+            annualReportAck: false, arAckReviewed: "",
             firstGiftDate: "2024-05-10", lastGiftDate: "2025-12-20", lastContactDate: "2025-11-10",
             optIn: "Yes", consentFile: null, notes: "Last gift ~1 year ago (triggers Ask Alert!). Schedule re-engagement meeting.",
             basePriorGifts: 25000, basePriorCount: 2
@@ -345,7 +345,7 @@
             bpsLatest: "Not Started", ddLatest: "Not Started", referral: "Wong Ka Ho",
             interests: ["Health", "Hardware"],
             requirements: ["Site Visit"],
-            annualReportAck: false,
+            annualReportAck: false, arAckReviewed: "",
             firstGiftDate: "", lastGiftDate: "", lastContactDate: "2026-12-10",
             optIn: "Yes", consentFile: null, notes: "Referred by Wong Ka Ho; interested in health outreach projects.",
             basePriorGifts: 0, basePriorCount: 0
@@ -880,7 +880,10 @@
                         <td class="px-3 py-2.5 whitespace-nowrap text-[var(--muted-foreground)]">${d.language}</td>
                         <td class="px-3 py-2.5 whitespace-nowrap">${shortName(d.accountManager)}</td>
                         <td class="px-3 py-2.5 text-center whitespace-nowrap">
-                          <input type="checkbox" data-toggle-ar="${d.donorId}" ${d.annualReportAck ? "checked" : ""} class="w-4 h-4 accent-[var(--primary)] cursor-pointer" title="Acknowledgement on Annual Report" />
+                          <label class="inline-flex flex-col items-center gap-0.5 cursor-pointer" title="Whether donor accepts to be acknowledged on the annual report (reviewed every November)">
+                            <input type="checkbox" data-toggle-ar="${d.donorId}" ${d.annualReportAck ? "checked" : ""} class="w-4 h-4 accent-[var(--primary)] cursor-pointer" />
+                            <span class="text-xs ${d.arAckReviewed && d.arAckReviewed.startsWith("2026-11") ? "text-[var(--success)]" : "text-[var(--warning)] font-medium"}">${d.arAckReviewed ? d.arAckReviewed.slice(0, 7) : "Due Nov"}</span>
+                          </label>
                         </td>
                         <td class="px-3 py-2.5 whitespace-nowrap">
                           <div class="flex items-center gap-2">
@@ -1212,10 +1215,16 @@
             <div class="font-semibold text-sm">Interests, Requirements &amp; Governance</div>
             <div><span class="text-[var(--muted-foreground)]">Donor Interest (project / sector / hardware vs software):</span> ${d.interests.map(x => pill(x)).join(" ")}</div>
             <div><span class="text-[var(--muted-foreground)]">Donor Requirement:</span> ${d.requirements.map(x => pill(x)).join(" ")}</div>
-            <label class="inline-flex items-center gap-2 pt-1 cursor-pointer">
-              <input type="checkbox" data-toggle-ar="${d.donorId}" ${d.annualReportAck ? "checked" : ""} class="w-4 h-4 accent-[var(--primary)] cursor-pointer" />
-              <span class="font-medium">Acknowledgement on Annual Report (Yes/No)</span>
-            </label>
+            <div class="pt-1 space-y-0.5">
+              <label class="inline-flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" data-toggle-ar="${d.donorId}" ${d.annualReportAck ? "checked" : ""} class="w-4 h-4 accent-[var(--primary)] cursor-pointer" />
+                <span class="font-medium">Acknowledgement on Annual Report (Yes/No)</span>
+              </label>
+              <div class="text-xs text-[var(--muted-foreground)] pl-6">
+                Whether the donor accepts to be acknowledged on the annual report — <strong>reviewed every year in November</strong>.
+                ${d.arAckReviewed ? `Last reviewed: <span class="font-mono">${d.arAckReviewed}</span>` : `<span class="text-[var(--warning)] font-medium">Review due in November</span>`}
+              </div>
+            </div>
             <div class="pt-1 border-t border-[var(--border)]"><span class="text-[var(--muted-foreground)]">Notes:</span> ${d.notes}</div>
           </div>
         `;
@@ -1355,7 +1364,7 @@
       const arCb = e.target.closest("[data-toggle-ar]");
       if (arCb) {
         const d = getDonorById(arCb.dataset.toggleAr);
-        if (d) { d.annualReportAck = arCb.checked; showToast("Annual Report Ack Updated", `${d.donorId}: ${d.annualReportAck ? "Yes" : "No"}`); renderAll(); }
+        if (d) { d.annualReportAck = arCb.checked; d.arAckReviewed = TODAY; showToast("Annual Report Ack Updated", `${d.donorId}: ${d.annualReportAck ? "Yes" : "No"} (reviewed ${TODAY})`); renderAll(); }
         return;
       }
 
@@ -1618,6 +1627,8 @@
       "Interests, Requirements & Governance": "兴趣、需求与合规",
       "Consented to newsletters & messages": "同意接收电子通讯及消息",
       "Acknowledgement on Annual Report (Yes/No)": "在年报中致谢 (是/否)",
+      "Due Nov": "11月待复核",
+      "Review due in November": "需于每年11月复核",
       "Prefix:": "称谓:",
       "First / Last Name:": "名 / 姓:",
       "Chinese Name:": "中文名:",

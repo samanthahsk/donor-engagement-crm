@@ -78,7 +78,8 @@ erDiagram
 | `PrimaryEmail` | Email | Single line of text | Enforce unique values if mandatory | Yes |
 | `DonorInterest` | Donor Interest | Choice (multi-select) | Project / sector / **`Hardware`**, **`Software`**, `Education`, `Disaster Relief`, `Health`, `General` | No |
 | `DonorRequirement` | Donor Requirement | Choice (multi-select) | `Reporting`, `Video`, `Site Visit`, `Plaque`, `Annual Briefing` | No |
-| `AnnualReportAck` | Acknowledgement on Annual Report | Yes/No | Checkbox — default `No` | No |
+| `AnnualReportAck` | Acknowledgement on Annual Report | Yes/No | Whether the donor accepts to be acknowledged on the annual report (default `No`; **reviewed every year in November**) | Yes |
+| `AnnualReportAckReviewedDate` | AR Ack Last Reviewed | Date only | Date confirmed during the annual November review | Yes |
 | `RDManager` | Account Manager | Lookup → `RD_Managers` (or Person) | Links to staff handling the account | Yes |
 | `EngagementStage` | Engagement Stage | Choice | `Prospect`, `Cultivation`, `Solicited`, `Active`, `Major Donor`, `Lapsed`, `Do Not Contact` | Yes |
 | `GivingTier` | Giving Tier | Choice | `None`, `Bronze`, `Silver`, `Gold`, `Major` (auto-updated by Flow 1) | Yes |
@@ -279,6 +280,7 @@ All flows use **standard Microsoft 365 connectors only**:
    - **`< Today`** → **OVERDUE** alert (red highlight)
    - **Within next 30 days** → **Due in 1 month** alert (amber highlight)
    Sends summary email/Teams message to the `ProjectLead` & CRM Admins.
+8. **Annual Report Acknowledgement Review (Yearly — November 1)** — Runs every **November** to remind each **Account Manager** to confirm whether their donors accept to be acknowledged on the annual report (`AnnualReportAck`), and updates `AnnualReportAckReviewedDate` once confirmed.
 
 ---
 
