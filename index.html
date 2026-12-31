@@ -6,6 +6,8 @@
   <title>Donor Engagement CRM</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
+    html { font-size: 18px; }
+    body { line-height: 1.5; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     body.light-theme {
       --background: #fff8f2;
@@ -698,7 +700,7 @@
             : "border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--content)]"
         }">
           <span>${t.label}</span>
-          <span class="px-1.5 py-0.5 rounded-full text-[11px] bg-[var(--content)] text-[var(--muted-foreground)] tabular-nums">${t.count}</span>
+          <span class="px-1.5 py-0.5 rounded-full text-xs bg-[var(--content)] text-[var(--muted-foreground)] tabular-nums">${t.count}</span>
         </button>
       `).join("");
     }
@@ -794,7 +796,7 @@
               <span class="text-xs font-medium truncate">${getDonorDisplayName(d)}</span>
               ${d.chineseName ? `<span class="text-xs text-[var(--muted-foreground)]">${d.chineseName}</span>` : ""}
             </div>
-            <div class="text-[11px] text-[var(--muted-foreground)] truncate mt-0.5">${d.email} · ${d.country} · ${d.language}</div>
+            <div class="text-xs text-[var(--muted-foreground)] truncate mt-0.5">${d.email} · ${d.country} · ${d.language}</div>
           </div>
           ${pill(d.stage)}
         </button>
@@ -836,7 +838,7 @@
                             <span class="tabular-nums font-medium text-[var(--foreground)]">${formatHKD(t.total)}</span>
                             <span class="truncate ml-2">${shortName(d.accountManager)}</span>
                           </div>
-                          ${d.optIn !== "Yes" ? `<div class="text-[11px] font-medium text-[var(--error)]">No newsletter consent</div>` : ""}
+                          ${d.optIn !== "Yes" ? `<div class="text-xs font-medium text-[var(--error)]">No newsletter consent</div>` : ""}
                         </button>
                       `;
                     }).join("")}
@@ -872,11 +874,11 @@
                         <td class="px-3 py-2.5">${donorLinkBtn(d.donorId)}</td>
                         <td class="px-3 py-2.5 whitespace-nowrap">
                           <div class="font-medium">${getDonorDisplayName(d)}</div>
-                          <div class="text-[11px] text-[var(--muted-foreground)]">${d.chineseName || d.org || d.donorType}</div>
+                          <div class="text-xs text-[var(--muted-foreground)]">${d.chineseName || d.org || d.donorType}</div>
                         </td>
                         <td class="px-3 py-2.5 whitespace-nowrap">
                           <div>${d.donorCategory}</div>
-                          <div class="text-[11px] text-[var(--muted-foreground)]">${d.onshoreOffshore} · ${d.country}</div>
+                          <div class="text-xs text-[var(--muted-foreground)]">${d.onshoreOffshore} · ${d.country}</div>
                         </td>
                         <td class="px-3 py-2.5 whitespace-nowrap text-[var(--muted-foreground)]">${d.language}</td>
                         <td class="px-3 py-2.5 whitespace-nowrap">${shortName(d.accountManager)}</td>
@@ -889,12 +891,12 @@
                               <input type="checkbox" data-toggle-optin="${d.donorId}" ${consented ? "checked" : ""} class="w-4 h-4 accent-[var(--primary)] cursor-pointer" />
                               <span class="${consented ? "text-[var(--success)] font-medium" : "text-[var(--muted-foreground)]"}">${consented ? "Yes" : "No"}</span>
                             </label>
-                            <label class="inline-flex items-center px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--content)] text-[11px] font-medium cursor-pointer">
+                            <label class="inline-flex items-center px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--content)] text-xs font-medium cursor-pointer">
                               <input type="file" data-upload-consent="${d.donorId}" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" class="hidden" />
                               <span>${d.consentFile ? "Replace" : "Upload"}</span>
                             </label>
                           </div>
-                          ${d.consentFile ? `<div class="text-[11px] text-[var(--link)] mt-0.5 truncate max-w-[160px]">${d.consentFile.url ? `<a href="${d.consentFile.url}" target="_blank" class="hover:underline">${d.consentFile.name}</a>` : d.consentFile.name}</div>` : ""}
+                          ${d.consentFile ? `<div class="text-xs text-[var(--link)] mt-0.5 truncate max-w-[160px]">${d.consentFile.url ? `<a href="${d.consentFile.url}" target="_blank" class="hover:underline">${d.consentFile.name}</a>` : d.consentFile.name}</div>` : ""}
                         </td>
                         <td class="px-3 py-2.5 text-right font-semibold tabular-nums whitespace-nowrap">${formatHKD(t.total)}</td>
                       </tr>
@@ -967,7 +969,7 @@
                         <td class="px-3 py-2.5 font-mono font-semibold whitespace-nowrap">${p.projNo}</td>
                         <td class="px-3 py-2.5">
                           <div class="font-medium">${p.name}</div>
-                          <div class="text-[11px] text-[var(--muted-foreground)]">${p.startDate} → ${p.endDate}</div>
+                          <div class="text-xs text-[var(--muted-foreground)]">${p.startDate} → ${p.endDate}</div>
                         </td>
                         <td class="px-3 py-2.5 font-mono whitespace-nowrap">${p.fundingT4}</td>
                         <td class="px-3 py-2.5 whitespace-nowrap">
@@ -1059,7 +1061,7 @@
                     const isOverdue = i.followUpStatus === "Open" && i.nextFollowUp && i.nextFollowUp < TODAY;
                     return `
                       <tr class="hover:bg-[var(--content)]/60">
-                        <td class="px-3 py-2.5"><div class="font-medium">${i.title}</div><div class="text-[11px] text-[var(--muted-foreground)]">${i.details}</div></td>
+                        <td class="px-3 py-2.5"><div class="font-medium">${i.title}</div><div class="text-xs text-[var(--muted-foreground)]">${i.details}</div></td>
                         <td class="px-3 py-2.5 whitespace-nowrap">${donorLinkBtn(i.donorId, true)}</td>
                         <td class="px-3 py-2.5 whitespace-nowrap">${i.channel}</td>
                         <td class="px-3 py-2.5 whitespace-nowrap tabular-nums text-[var(--muted-foreground)]">${i.date}</td>
@@ -1173,7 +1175,7 @@
             <div class="pt-2.5 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
               ${d.consentFile ? `
                 <div class="flex items-center gap-2 flex-wrap min-w-0">
-                  <span class="px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] font-mono text-[11px] uppercase">${d.consentFile.name.split(".").pop()}</span>
+                  <span class="px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] font-mono text-xs uppercase">${d.consentFile.name.split(".").pop()}</span>
                   <span class="font-medium truncate">${d.consentFile.name}</span>
                   <span class="text-[var(--muted-foreground)]">${d.consentFile.size}</span>
                 </div>
