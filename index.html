@@ -48,6 +48,10 @@
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <div class="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--card)] p-0.5 shrink-0" role="group" aria-label="Language">
+          <button data-lang="en" class="px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer">EN</button>
+          <button data-lang="zh" class="px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer">简中</button>
+        </div>
         <button id="btnOpenExports" class="px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] text-xs font-medium hover:bg-[var(--content)] transition cursor-pointer">
           Export Center
         </button>
@@ -1451,6 +1455,298 @@
       showToast("Record Added", `Saved to ${list} list linked to ${donorId}.`);
       renderAll();
     });
+
+    // Bilingual EN / 简体中文 switcher
+    let currentLang = localStorage.getItem("crm_lang") || "en";
+    const origTextMap = new WeakMap();
+    const origAttrMap = new WeakMap();
+
+    const ZH_EXACT = {
+      "Donor Engagement CRM": "捐赠者关系管理系统",
+      "11 Lists · M365 Mockup": "11 个列表 · M365 原型",
+      "Export Center": "导出中心",
+      "+ New Record": "+ 新增记录",
+      "Reset": "重置",
+      "Ask Alert": "募捐提醒",
+      "Report Due": "报告到期",
+      "Calendar Year": "自然年",
+      "Fiscal Year (Oct–Sep)": "财年 (10月–9月)",
+      "All Fiscal Years": "全部财年",
+      "All Calendar Years": "全部自然年",
+      "All Statuses": "全部状态",
+      "List": "列表",
+      "Board": "看板",
+      "Donor Filters:": "筛选条件:",
+      "Onshore/Offshore (All)": "境内/境外 (全部)",
+      "Country (All)": "国家/地区 (全部)",
+      "Language (All)": "语言 (全部)",
+      "Category (All)": "类别 (全部)",
+      "Account Manager (All)": "客户经理 (全部)",
+      "Onshore": "境内",
+      "Offshore": "境外",
+      "Fiscal Year: Oct 1 – Sep 30": "财年周期：10月1日 – 次年9月30日",
+      "Donors": "捐赠者",
+      "Account Mgrs": "客户经理",
+      "Projects (PBAS)": "项目 (PBAS)",
+      "Donations (T4)": "捐款 (T4)",
+      "Meetings/Calls": "会面/通话",
+      "Due Diligence": "尽职调查",
+      "Informed Consent": "知情同意书",
+      "Events": "活动",
+      "Donation Receipts": "捐款收据",
+      "Newsletters": "电子通讯",
+      "Reports Due (6 mo)": "待交报告 (6个月内)",
+      "Donation Received": "已收捐款",
+      "Overdue Follow-Ups": "逾期跟进",
+      "Client No.": "客户编号",
+      "Name / Chinese Name": "姓名 / 中文名",
+      "Category / Region": "类别 / 地区",
+      "Language": "语言",
+      "Account Manager": "客户经理",
+      "AR Ack": "年报致谢",
+      "Comms Consent / Form": "通讯同意 / 同意书",
+      "Lifetime Giving": "累计捐款",
+      "Staff ID": "员工编号",
+      "Staff Name": "员工姓名",
+      "Staff Email": "员工邮箱",
+      "Access Right (Admin?)": "权限 (是否管理员)",
+      "Assigned Donors": "负责捐赠者数",
+      "Project No. (PBAS)": "项目编号 (PBAS)",
+      "Project Name": "项目名称",
+      "Funding (T4)": "资金 (T4)",
+      "Report Schedule / Due": "报告周期 / 到期日",
+      "Raised / Goal": "已筹 / 目标",
+      "Progress": "进度",
+      "Ref": "编号",
+      "Project (PBAS)": "项目 (PBAS)",
+      "T4 Code": "T4 代码",
+      "Amount": "金额",
+      "Date": "日期",
+      "Status": "状态",
+      "Action": "操作",
+      "Summary": "摘要",
+      "Channel": "渠道",
+      "Outcome": "结果",
+      "Next Follow-Up": "下次跟进",
+      "BPS ID": "BPS 编号",
+      "Year": "年份",
+      "Next Review": "下次复审",
+      "Notes": "备注",
+      "DD ID": "DD 编号",
+      "Type": "类型",
+      "Risk": "风险等级",
+      "Consent ID": "同意书编号",
+      "Consented": "是否同意",
+      "Signed Date": "签署日期",
+      "Signed Form": "同意书文件",
+      "Event ID": "活动编号",
+      "Event Name": "活动名称",
+      "Event Date": "活动日期",
+      "Participant (Client No.)": "参与者 (客户编号)",
+      "Donation": "捐款金额",
+      "Donation Receipt No.": "捐款收据编号",
+      "Receipt Date": "收据日期",
+      "Donation Ref": "捐款编号",
+      "Receipt Sent Date": "收据发送日期",
+      "Newsletter ID (Auto)": "通讯编号 (自动生成)",
+      "Subject": "主题",
+      "Sent Date": "发送日期",
+      "Email List (Recipients)": "收件名单",
+      "Prospect": "潜在",
+      "Cultivation": "培育中",
+      "Solicited": "已接洽",
+      "Active": "活跃",
+      "Major Donor": "大额捐赠者",
+      "Lapsed": "流失",
+      "No donors": "暂无捐赠者",
+      "No newsletter consent": "未同意接收通讯",
+      "Mark Received": "标记已收款",
+      "Mark Done": "标记完成",
+      "Upload": "上传",
+      "Replace": "替换",
+      "Upload Consent Form": "上传同意书",
+      "Replace Form": "替换文件",
+      "Preview": "预览",
+      "Remove": "移除",
+      "Sample file": "示例文件",
+      "Yes": "是",
+      "No": "否",
+      "Received": "已收款",
+      "Pledged": "已承诺",
+      "Pending": "待处理",
+      "Completed": "已完成",
+      "In Progress": "进行中",
+      "Cleared": "已通过",
+      "Flagged": "需关注",
+      "Not Started": "未开始",
+      "Pass": "通过",
+      "Low": "低",
+      "Medium": "中",
+      "High": "高",
+      "Planned": "计划中",
+      "Submitted": "已提交",
+      "Overdue": "已逾期",
+      "Due in 1 mo": "1个月内到期",
+      "Attended": "已出席",
+      "Registered": "已报名",
+      "Open": "待跟进",
+      "Positive": "积极",
+      "Committed": "已承诺",
+      "Follow-Up Needed": "需跟进",
+      "No Response": "无回复",
+      "Admin": "管理员",
+      "Relationship Manager": "客户经理",
+      "Read-Only": "只读",
+      "Major": "大额",
+      "Gold": "金级",
+      "Silver": "银级",
+      "Bronze": "铜级",
+      "None": "无",
+      "Individual": "个人",
+      "Foundation": "基金会",
+      "Corporate": "企业",
+      "Corporate Partner": "企业伙伴",
+      "Community": "社区",
+      "English": "英文",
+      "Traditional Chinese": "繁体中文",
+      "Simplified Chinese": "简体中文",
+      "Bilingual": "双语",
+      "Export Word Profile": "导出 Word 档案",
+      "Close": "关闭",
+      "Overview": "概览",
+      "Personal Information": "个人信息",
+      "Contact Information": "联系信息",
+      "Interests, Requirements & Governance": "兴趣、需求与合规",
+      "Consented to newsletters & messages": "同意接收电子通讯及消息",
+      "Acknowledgement on Annual Report (Yes/No)": "在年报中致谢 (是/否)",
+      "Prefix:": "称谓:",
+      "First / Last Name:": "名 / 姓:",
+      "Chinese Name:": "中文名:",
+      "Position:": "职位:",
+      "Organization:": "机构:",
+      "Language:": "语言:",
+      "Donor Type / Category:": "类型 / 类别:",
+      "Referral:": "推荐人:",
+      "Onshore / Offshore:": "境内 / 境外:",
+      "Email:": "邮箱:",
+      "Mobile Phone:": "手机:",
+      "Office Number:": "办公电话:",
+      "WhatsApp:": "WhatsApp:",
+      "WeChat:": "微信号:",
+      "Mailing Address:": "邮寄地址:",
+      "Donor Interest (project / sector / hardware vs software):": "捐赠兴趣 (项目 / 领域 / 硬件或软件):",
+      "Donor Requirement:": "捐赠者需求:",
+      "Notes:": "备注:",
+      "Export Center (Word & Excel / CSV)": "导出中心 (Word & Excel / CSV)",
+      "Matches all export functions in your eCRM diagram.": "对应您流程图中的全部导出功能。",
+      "Donor Profile (Word .doc)": "捐赠者档案 (Word .doc)",
+      "Full donor profile + linked donation, event, receipt & annual compliance history.": "包含完整资料及关联捐款、活动、收据和年度合规记录。",
+      "Download": "下载",
+      "Donation List (Excel) — By FY": "捐款清单 (Excel) — 按财年",
+      "Exports donations with T4 code & PBAS Project Number for the selected Fiscal Year.": "导出含 T4 代码与 PBAS 项目编号的捐款清单。",
+      "Download CSV (Excel)": "下载 CSV (Excel)",
+      "Donor List (Excel) — Filtered": "捐赠者清单 (Excel) — 按筛选导出",
+      "Uses your active filters: Onshore/Offshore, Country, Language, Donor Category, Account Mgr & Referral.": "按当前筛选导出：境内/境外、国家、语言、类别、客户经理、推荐人。",
+      "Download Filtered Donor List (CSV)": "下载筛选后的捐赠者清单 (CSV)",
+      "Project Funding Source (Excel)": "项目资金来源清单 (Excel)",
+      "Donations linked by PBAS Project Number & T4 funding code.": "按 PBAS 项目编号及 T4 代码关联的捐款来源。",
+      "Report Submission List (Excel)": "报告提交清单 (Excel)",
+      "Event Donation List (Excel)": "活动捐款清单 (Excel)",
+      "Event ID, Name, Date, Participant Client Number & donation by each participant.": "含活动编号、名称、日期、参与者编号及捐款金额。",
+      "Download CSV": "下载 CSV",
+      "Add New Record (Demo)": "新增记录 (演示)",
+      "Target SharePoint List": "目标 SharePoint 列表",
+      "Donor (Lookup → Client Number / Donor ID)": "捐赠者 (关联客户编号 / Donor ID)",
+      "Cancel": "取消",
+      "Save Record": "保存记录",
+      "No matching donors found.": "未找到匹配的捐赠者。"
+    };
+
+    function translateZh(str) {
+      const trimmed = str.trim();
+      if (!trimmed) return str;
+      if (ZH_EXACT[trimmed]) return str.replace(trimmed, ZH_EXACT[trimmed]);
+      let out = trimmed;
+      out = out.replace(/^Last donation is ~1 year ago \((\d+)\)$/, "距上次捐赠约满一年 ($1)");
+      out = out.replace(/^Overdue or due in 1 month \((\d+)\)$/, "已逾期或1个月内到期 ($1)");
+      out = out.replace(/^OVERDUE \((.+)\)$/, "已逾期 ($1)");
+      out = out.replace(/^Due in (\d+)d \((.+)\)$/, "剩余 $1 天 ($2)");
+      out = out.replace(/^(\d+) Account Managers$/, "$1 位客户经理");
+      out = out.replace(/^(\d+) Donation Receipts issued$/, "已开具 $1 张捐款收据");
+      out = out.replace(/^(\d+) open in period$/, "期内待跟进 $1 项");
+      out = out.replace(/^(\d+) event attendance rows$/, "$1 条活动参与记录");
+      out = out.replace(/^Donors \((FY\d+|CY \d+)\)$/, "捐赠者 ($1)");
+      out = out.replace(/^Donation Received \((FY\d+|CY \d+)\)$/, "已收捐款 ($1)");
+      out = out.replace(/^Overdue Follow-Ups \((FY\d+|CY \d+)\)$/, "逾期跟进 ($1)");
+      out = out.replace(/^(FY\d+|CY \d+) Giving$/, "$1 捐款");
+      out = out.replace(/^Donations \((\d+)\)$/, "捐款 ($1)");
+      out = out.replace(/^Calls \((\d+)\)$/, "通话/会面 ($1)");
+      out = out.replace(/^Consent \((\d+)\)$/, "同意书 ($1)");
+      out = out.replace(/^Events \((\d+)\)$/, "活动 ($1)");
+      out = out.replace(/^Receipts \((\d+)\)$/, "收据 ($1)");
+      out = out.replace(/^Newsletters \((\d+)\)$/, "通讯 ($1)");
+      return str === trimmed ? out : str.replace(trimmed, out);
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = currentLang === "zh" ? "zh-CN" : "en";
+      document.querySelectorAll("[data-lang]").forEach(btn => {
+        const active = btn.dataset.lang === currentLang;
+        btn.className = `px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer ${
+          active ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+        }`;
+      });
+      const searchEl = document.getElementById("searchInput");
+      if (searchEl) {
+        searchEl.placeholder = currentLang === "zh"
+          ? "搜索编号、姓名、中文名、邮箱、电话..."
+          : "Search ID, name, 中文名, email, phone...";
+      }
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+      let node;
+      while ((node = walker.nextNode())) {
+        const p = node.parentElement;
+        if (!p || p.tagName === "SCRIPT" || p.tagName === "STYLE" || p.dataset.lang) continue;
+        if (!origTextMap.has(node)) origTextMap.set(node, node.nodeValue);
+        const orig = origTextMap.get(node);
+        node.nodeValue = currentLang === "zh" ? translateZh(orig) : orig;
+      }
+    }
+
+    document.addEventListener("click", (e) => {
+      const langBtn = e.target.closest("[data-lang]");
+      if (langBtn) {
+        currentLang = langBtn.dataset.lang;
+        localStorage.setItem("crm_lang", currentLang);
+        applyLanguage();
+      }
+    });
+
+    const _origRenderAll = renderAll;
+    renderAll = function() {
+      _origRenderAll();
+      applyLanguage();
+    };
+    const _origRenderDrawer = renderDrawer;
+    renderDrawer = function() {
+      _origRenderDrawer();
+      applyLanguage();
+    };
+    const _origRenderMain = renderMain;
+    renderMain = function() {
+      _origRenderMain();
+      applyLanguage();
+    };
+    const _origRenderDynamicForm = renderDynamicForm;
+    renderDynamicForm = function() {
+      _origRenderDynamicForm();
+      applyLanguage();
+    };
+    const _origRenderSearchSuggestions = renderSearchSuggestions;
+    renderSearchSuggestions = function() {
+      _origRenderSearchSuggestions();
+      applyLanguage();
+    };
 
     renderAll();
   </script>
