@@ -81,7 +81,7 @@ erDiagram
 | `AnnualReportAck` | Acknowledgement on Annual Report | Yes/No | Whether the donor accepts to be acknowledged on the annual report (default `No`; **reviewed every year in November**) | Yes |
 | `AnnualReportAckReviewedDate` | AR Ack Last Reviewed | Date only | Date confirmed during the annual November review | Yes |
 | `RDManager` | Account Manager | Lookup → `RD_Managers` (or Person) | Links to staff handling the account | Yes |
-| `EngagementStage` | Engagement Stage | Choice | `Prospect`, `Cultivation`, `Solicited`, `Active`, `Major Donor`, `Lapsed`, `Do Not Contact` | Yes |
+| `EngagementStage` | Engagement Stage | Choice | `Prospect`, `Cultivation`, `Solicited`, `Active`, `Lapsed`, `Do Not Contact` | Yes |
 | `GivingTier` | Giving Tier | Choice | `None`, `Bronze`, `Silver`, `Gold`, `Major` (auto-updated by Flow 1) | Yes |
 | `OptInComms` | Latest Comms Consent | Yes/No | Summary checkbox synced from `InformedConsent` | No |
 | `ConsentForm` | Latest Consent Form | Hyperlink / **Attachments** | Signed `PDF`, `JPG`, or `PNG` | No |

@@ -42,8 +42,8 @@ Apply these via **Column header → Column settings → Format this column → A
     "border-radius": "12px",
     "font-size": "12px",
     "font-weight": "600",
-    "background-color": "=if(@currentField == 'Major Donor', '#e8d9f8', if(@currentField == 'Active', '#dff6dd', if(@currentField == 'Cultivation', '#deecf9', if(@currentField == 'Solicited', '#fff4ce', if(@currentField == 'Lapsed', '#fde7e9', if(@currentField == 'Do Not Contact', '#d2d0ce', '#f3f2f1'))))))",
-    "color": "=if(@currentField == 'Major Donor', '#5c2d91', if(@currentField == 'Active', '#107c10', if(@currentField == 'Cultivation', '#005a9e', if(@currentField == 'Solicited', '#797673', if(@currentField == 'Lapsed', '#a4262c', if(@currentField == 'Do Not Contact', '#323130', '#605e5c'))))))"
+    "background-color": "=if(@currentField == 'Active', '#dff6dd', if(@currentField == 'Cultivation', '#deecf9', if(@currentField == 'Solicited', '#fff4ce', if(@currentField == 'Lapsed', '#fde7e9', if(@currentField == 'Do Not Contact', '#d2d0ce', '#f3f2f1')))))",
+    "color": "=if(@currentField == 'Active', '#107c10', if(@currentField == 'Cultivation', '#005a9e', if(@currentField == 'Solicited', '#797673', if(@currentField == 'Lapsed', '#a4262c', if(@currentField == 'Do Not Contact', '#323130', '#605e5c')))))"
   },
   "txtContent": "@currentField"
 }

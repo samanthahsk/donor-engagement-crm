@@ -260,7 +260,7 @@
             mailingAddress: "Suite 1802, Harbour Centre, Wan Chai, HK",
             whatsapp: "+852 9000 0001", wechat: "meiling_c", mobilePhone: "+852 9000 0001", officeNumber: "+852 2800 0001",
             email: "meiling.chan@example.org", org: "Harbour Tech Ltd", jobTitle: "VP Operations",
-            stage: "Major Donor", accountManager: "alex.lam@yourorg.org",
+            stage: "Active", accountManager: "alex.lam@yourorg.org",
             bpsLatest: "Completed (2026)", ddLatest: "Cleared (2026)", referral: "Board Member",
             interests: ["Education", "Disaster Relief", "Hardware"],
             requirements: ["Reporting", "Annual Briefing", "Plaque"],
@@ -293,7 +293,7 @@
             mailingAddress: "25/F, Central Plaza, Central, HK",
             whatsapp: "", wechat: "", mobilePhone: "", officeNumber: "+852 2000 0003",
             email: "grants@bauhinia-example.org", org: "Bauhinia Foundation", jobTitle: "Program Officer",
-            stage: "Major Donor", accountManager: "alex.lam@yourorg.org",
+            stage: "Active", accountManager: "alex.lam@yourorg.org",
             bpsLatest: "Completed (2026)", ddLatest: "Cleared (2026)", referral: "Executive Director",
             interests: ["Education", "General", "Software"],
             requirements: ["Reporting", "Site Visit", "Plaque"],
@@ -538,7 +538,7 @@
 
     function badgeClass(value) {
       const v = (value || "").toLowerCase();
-      if (["major donor", "received", "completed", "cleared", "pass", "low", "active", "attended", "admin", "yes", "submitted"].includes(v)) {
+      if (["received", "completed", "cleared", "pass", "low", "active", "attended", "admin", "yes", "submitted"].includes(v)) {
         return "bg-[var(--success)]/15 text-[var(--success)] border-[var(--success)]/30";
       }
       if (["in progress", "pending", "medium", "solicited", "pledged", "conditional", "planned", "registered", "due in 1 mo"].includes(v)) {
@@ -710,7 +710,7 @@
       const extraEl = document.getElementById("donorExtraFilters");
 
       let options = null;
-      if (state.activeTab === "donors") options = ["ALL", "Major Donor", "Active", "Cultivation", "Prospect", "Lapsed"];
+      if (state.activeTab === "donors") options = ["ALL", "Prospect", "Cultivation", "Solicited", "Active", "Lapsed", "Do Not Contact"];
       else if (state.activeTab === "bps") options = ["ALL", "Completed", "In Progress", "Pending"];
       else if (state.activeTab === "dd") options = ["ALL", "Cleared", "In Progress", "Flagged"];
       else if (state.activeTab === "donations") options = ["ALL", "Received", "Pledged"];
@@ -810,9 +810,9 @@
         const bounds = getPeriodBounds();
         const rows = getFilteredDonors();
         if (state.donorView === "board") {
-          const stages = ["Prospect", "Cultivation", "Active", "Major Donor", "Lapsed"];
+          const stages = ["Prospect", "Cultivation", "Solicited", "Active", "Lapsed", "Do Not Contact"];
           container.innerHTML = `
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
               ${stages.map(st => {
                 const items = rows.filter(r => r.stage === st);
                 return `
@@ -1743,7 +1743,7 @@
       "Cultivation": "培育中",
       "Solicited": "已接洽",
       "Active": "活跃",
-      "Major Donor": "大额捐赠者",
+      "Do Not Contact": "请勿联系",
       "Lapsed": "流失",
       "No donors": "暂无捐赠者",
       "No newsletter consent": "未同意接收通讯",
