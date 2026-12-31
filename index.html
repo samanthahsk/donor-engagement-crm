@@ -401,10 +401,10 @@
           { eventId: "EVT-2026-02", name: "Annual Impact Forum", date: "2026-10-15", donorId: "D-0006", donation: 0, status: "Registered", notes: "Guest of Wong Ka Ho." }
         ],
         receipts: [
-          { receiptNo: "FIN-2026-0001", receiptDate: "2026-01-13", donorId: "D-0004", donationRef: "DON-2026-0001", amount: 1500, sentDate: "2026-01-14", notes: "E-receipt emailed." },
-          { receiptNo: "FIN-2026-0002", receiptDate: "2026-04-13", donorId: "D-0002", donationRef: "DON-2026-0002", amount: 10000, sentDate: "2026-04-13", notes: "E-receipt emailed." },
-          { receiptNo: "FIN-2026-0003", receiptDate: "2026-08-21", donorId: "D-0002", donationRef: "DON-2026-0003", amount: 5000, sentDate: "2026-08-21", notes: "E-receipt emailed." },
-          { receiptNo: "FIN-2026-0004", receiptDate: "2026-09-02", donorId: "D-0003", donationRef: "DON-2026-0004", amount: 120000, sentDate: "2026-09-03", notes: "Hard copy + PDF sent to Finance." }
+          { receiptNo: "FY26-0001", receiptDate: "2026-01-13", donorId: "D-0004", donationRef: "DON-2026-0001", amount: 1500, sentDate: "2026-01-14", notes: "E-receipt emailed." },
+          { receiptNo: "FY26-0002", receiptDate: "2026-04-13", donorId: "D-0002", donationRef: "DON-2026-0002", amount: 10000, sentDate: "2026-04-13", notes: "E-receipt emailed." },
+          { receiptNo: "FY26-0003", receiptDate: "2026-08-21", donorId: "D-0002", donationRef: "DON-2026-0003", amount: 5000, sentDate: "2026-08-21", notes: "E-receipt emailed." },
+          { receiptNo: "FY26-0004", receiptDate: "2026-09-02", donorId: "D-0003", donationRef: "DON-2026-0004", amount: 120000, sentDate: "2026-09-03", notes: "Hard copy + PDF sent to Finance." }
         ],
         newsletters: [
           { id: "NL-2026-001", subject: "Spring 2026 Impact Update", sentDate: "2026-03-25", recipients: ["D-0001", "D-0002", "D-0003", "D-0004"], notes: "Featured mobile clinic milestones." },
@@ -1431,7 +1431,7 @@
       } else if (list === "events") {
         box.innerHTML = `<div><label class="block text-[var(--muted-foreground)] mb-1">Event Name</label><input name="name" required value="2027 Spring Gala" class="w-full px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]" /></div><div class="grid grid-cols-2 gap-2"><div><label class="block text-[var(--muted-foreground)] mb-1">Event Date</label><input name="date" type="date" value="2027-03-18" class="w-full px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]" /></div><div><label class="block text-[var(--muted-foreground)] mb-1">Donation (HK$)</label><input name="donation" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]" /></div></div>`;
       } else if (list === "receipts") {
-        box.innerHTML = `<div class="grid grid-cols-2 gap-2"><div><label class="block text-[var(--muted-foreground)] mb-1">Donation Receipt #</label><input name="receiptNo" required value="FIN-2026-0005" class="w-full px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]" /></div><div><label class="block text-[var(--muted-foreground)] mb-1">Amount (HK$)</label><input name="amount" type="number" value="30000" class="w-full px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]" /></div></div><div><label class="block text-[var(--muted-foreground)] mb-1">Donation Ref</label><input name="donationRef" value="DON-2026-0005" class="w-full px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]" /></div>`;
+        box.innerHTML = `<div class="grid grid-cols-2 gap-2"><div><label class="block text-[var(--muted-foreground)] mb-1">Donation Receipt #</label><input name="receiptNo" required value="FY27-0001" placeholder="FY27-0001" class="w-full px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]" /></div><div><label class="block text-[var(--muted-foreground)] mb-1">Amount (HK$)</label><input name="amount" type="number" value="30000" class="w-full px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]" /></div></div><div><label class="block text-[var(--muted-foreground)] mb-1">Donation Ref</label><input name="donationRef" value="DON-2026-0005" class="w-full px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]" /></div>`;
       }
     }
 

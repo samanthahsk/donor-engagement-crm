@@ -233,7 +233,7 @@ Tracks every year's signed newsletter/message consent form (`PDF`, `JPG`, `PNG`)
 
 | Internal Name | Display Name | Column Type | Settings / Choices | Indexed? |
 | :--- | :--- | :--- | :--- | :---: |
-| `Title` (renamed) | Donation Receipt Number | Single line of text | Unique Donation Receipt # (e.g., `FIN-2026-0001`) | Yes |
+| `Title` (renamed) | Donation Receipt Number | Single line of text | Unique format **`FYXX-0000`** (2-digit Fiscal Year + 4-digit sequence, e.g., `FY27-0001`) | Yes |
 | `ReceiptDate` | Receipt Date | Date only | Date issued by Finance | Yes |
 | `Donor` | Client Number | Lookup → `Donors` | Required | Yes |
 | `DonationRef` | Donation Ref | Lookup → `Donations` | Optional link to matching gift | No |
