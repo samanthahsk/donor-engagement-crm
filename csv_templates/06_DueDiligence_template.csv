@@ -1,0 +1,7 @@
+Title,DonorID,ReviewYear,DDType,DDDate,DDStatus,RiskLevel,Reviewer,NextReviewDate,DocumentLink,Notes
+DD-2024-D-0001,D-0001,2024,Initial,2024-03-10,Cleared,Low,alex.lam@yourorg.org,2025-03-10,,Initial onboarding due diligence cleared.
+DD-2025-D-0001,D-0001,2025,Annual Renewal,2025-03-12,Cleared,Low,alex.lam@yourorg.org,2026-03-12,,2025 annual renewal cleared; no adverse media.
+DD-2026-D-0001,D-0001,2026,Annual Renewal,2026-03-15,Cleared,Low,alex.lam@yourorg.org,2027-03-15,,2026 annual renewal cleared.
+DD-2026-D-0002,D-0002,2026,Annual Renewal,2026-04-08,Cleared,Low,grace.ho@yourorg.org,2027-04-08,,Routine annual screening completed.
+DD-2026-D-0003,D-0003,2026,Enhanced (EDD),2026-07-02,Cleared,Medium,alex.lam@yourorg.org,2027-07-02,,EDD completed due to major foundation grant amount.
+DD-2026-D-0005,D-0005,2026,Annual Renewal,2026-11-15,In Progress,Medium,alex.lam@yourorg.org,2026-12-31,,Waiting for updated beneficial ownership declaration.

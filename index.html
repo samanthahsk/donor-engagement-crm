@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Donor Engagement CRM</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    body.light-theme {
+      --background: #fff8f2;
+      --card: #ffffff;
+      --content: #fff0e2;
+      --sidebar: #fffaf5;
+      --border: #f3dcc6;
+      --card-border: #f5e2d0;
+      --foreground: #3b2f26;
+      --muted-foreground: #7c6a5b;
+      --placeholder: #a89687;
+      --primary: #ea8439;
+      --primary-foreground: #ffffff;
+      --accent: #f29f58;
+      --link: #c9621a;
+      --success: #16804a;
+      --warning: #b4690e;
+      --error: #c83747;
+      color-scheme: light;
+    }
+  </style>
+</head>
+<body class="light-theme bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div id="app" class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-4">
+
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[var(--border)]">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <div class="w-8 h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-sm shrink-0">
+            DC
+          </div>
+          <h1 class="text-lg sm:text-xl font-semibold tracking-tight truncate">Donor Engagement CRM</h1>
+          <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">
+            11 Lists · M365 Mockup
+          </span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">
+          Full preview reconciled with <span class="font-mono text-[var(--foreground)]">eCRM_数据和功能图.pdf</span> — live search, FY (Oct–Sep), annual history tables, alerts &amp; Word/Excel exports.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button id="btnOpenExports" class="px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] text-xs font-medium hover:bg-[var(--content)] transition cursor-pointer">
+          Export Center
+        </button>
+        <button id="btnAddRecord" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium hover:opacity-90 transition cursor-pointer">
+          + New Record
+        </button>
+        <button id="btnResetDemo" class="px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] text-xs font-medium hover:bg-[var(--content)] transition cursor-pointer">
+          Reset
+        </button>
+      </div>
+    </header>
+
+    <!-- Alerts Banner (Ask Alert + Report Due Alert) -->
+    <section id="alertsBar" class="grid grid-cols-1 md:grid-cols-2 gap-3"></section>
+
+    <!-- KPI Cards -->
+    <section id="kpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></section>
+
+    <!-- Navigation Tabs (11 SharePoint Lists) -->
+    <nav class="flex items-center gap-1 overflow-x-auto whitespace-nowrap pb-1 border-b border-[var(--border)]" id="tabBar"></nav>
+
+    <!-- Controls Bar -->
+    <section class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+      <div class="flex flex-wrap items-center gap-2 flex-1 min-w-0">
+        <div class="relative w-full sm:w-72" id="searchWrapper">
+          <input
+            id="searchInput"
+            type="text"
+            autocomplete="off"
+            placeholder="Search ID, name, 中文名, email, phone..."
+            class="w-full pl-3 pr-7 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+          />
+          <button
+            id="btnClearSearch"
+            type="button"
+            title="Clear search"
+            class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)] hover:text-[var(--foreground)] text-sm leading-none cursor-pointer"
+          >&times;</button>
+          <div
+            id="searchDropdown"
+            class="hidden absolute left-0 right-0 top-full mt-1 z-30 bg-[var(--card)] border border-[var(--border)] rounded-xl shadow-xl overflow-hidden max-h-72 overflow-y-auto divide-y divide-[var(--border)]"
+          ></div>
+        </div>
+        <select
+          id="secondaryFilter"
+          class="hidden px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+        ></select>
+        <div class="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--card)] p-0.5 shrink-0" role="group">
+          <button data-ymode="calendar" class="px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer">Calendar Year</button>
+          <button data-ymode="fiscal" class="px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer">Fiscal Year (Oct–Sep)</button>
+        </div>
+        <select
+          id="yearFilter"
+          class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
+        ></select>
+      </div>
+      <div id="viewToggle" class="flex items-center gap-1 shrink-0"></div>
+    </section>
+
+    <!-- Extra Donor Filters (matching Export filters in PDF) -->
+    <section id="donorExtraFilters" class="hidden flex flex-wrap items-center gap-2 bg-[var(--content)]/60 border border-[var(--border)] rounded-xl px-3 py-2 text-xs"></section>
+
+    <!-- Main List / Board Content -->
+    <main id="mainContent" class="min-w-0"></main>
+
+    <!-- Footer hint -->
+    <footer class="pt-3 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+      <span>Click any <strong>Client Number / Donor ID</strong> to view all 8 linked history tables or export a Word Donor Profile.</span>
+      <span class="font-mono">Fiscal Year: Oct 1 – Sep 30</span>
+    </footer>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden max-w-sm bg-[var(--card)] border border-[var(--border)] shadow-lg rounded-xl px-4 py-3 text-xs">
+    <div class="flex items-start gap-2.5">
+      <span class="inline-block w-2 h-2 rounded-full bg-[var(--success)] mt-1 shrink-0"></span>
+      <div class="min-w-0 flex-1">
+        <div id="toastTitle" class="font-semibold text-[var(--foreground)]"></div>
+        <div id="toastBody" class="text-[var(--muted-foreground)] mt-0.5"></div>
+      </div>
+      <button id="toastClose" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer text-sm leading-none">&times;</button>
+    </div>
+  </div>
+
+  <!-- Donor 360° Detail Drawer -->
+  <div id="drawerBackdrop" class="fixed inset-0 z-40 hidden bg-black/30 backdrop-blur-[1px] flex justify-end">
+    <aside id="donorDrawer" class="w-full max-w-3xl bg-[var(--background)] border-l border-[var(--border)] h-full flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-[var(--border)] bg-[var(--card)] flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="drawerDonorId" class="font-mono text-xs px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] text-[var(--foreground)] font-semibold"></span>
+            <h2 id="drawerDonorTitle" class="text-base font-semibold truncate"></h2>
+            <span id="drawerChineseName" class="text-sm text-[var(--muted-foreground)]"></span>
+          </div>
+          <div id="drawerSubtitle" class="text-xs text-[var(--muted-foreground)] mt-1"></div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btnExportWordProfile" class="px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium hover:opacity-90 cursor-pointer">
+            Export Word Profile
+          </button>
+          <button id="btnCloseDrawer" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs hover:bg-[var(--content)] cursor-pointer">
+            Close
+          </button>
+        </div>
+      </div>
+      <div class="px-5 pt-2.5 border-b border-[var(--border)] bg-[var(--card)] flex items-center gap-1.5 overflow-x-auto whitespace-nowrap" id="drawerTabs"></div>
+      <div id="drawerBody" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
+    </aside>
+  </div>
+
+  <!-- Export Center Modal -->
+  <div id="exportModalBackdrop" class="fixed inset-0 z-50 hidden bg-black/30 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl bg-[var(--card)] border border-[var(--border)] rounded-xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-[var(--border)] bg-[var(--content)] flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-semibold">Export Center (Word &amp; Excel / CSV)</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">Matches all export functions in your eCRM diagram.</p>
+        </div>
+        <button id="btnCloseExportModal" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] text-lg leading-none cursor-pointer">&times;</button>
+      </div>
+      <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="border border-[var(--border)] rounded-xl p-3.5 space-y-2 bg-[var(--background)]">
+          <div class="font-semibold">Donor Profile (Word .doc)</div>
+          <p class="text-[var(--muted-foreground)]">Full donor profile + linked donation, event, receipt &amp; annual compliance history.</p>
+          <div class="flex gap-2">
+            <select id="exportWordDonor" class="flex-1 min-w-0 px-2 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs"></select>
+            <button data-export="donor-word" class="px-2.5 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer shrink-0">Download</button>
+          </div>
+        </div>
+        <div class="border border-[var(--border)] rounded-xl p-3.5 space-y-2 bg-[var(--background)]">
+          <div class="font-semibold">Donation List (Excel) — By FY</div>
+          <p class="text-[var(--muted-foreground)]">Exports donations with T4 code &amp; PBAS Project Number for the selected Fiscal Year.</p>
+          <button data-export="donations-fy" class="px-3 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer">Download CSV (Excel)</button>
+        </div>
+        <div class="border border-[var(--border)] rounded-xl p-3.5 space-y-2 bg-[var(--background)] sm:col-span-2">
+          <div class="font-semibold">Donor List (Excel) — Filtered</div>
+          <p class="text-[var(--muted-foreground)]">Uses your active filters: Onshore/Offshore, Country, Language, Donor Category, Account Mgr &amp; Referral.</p>
+          <button data-export="donors-filtered" class="px-3 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer">Download Filtered Donor List (CSV)</button>
+        </div>
+        <div class="border border-[var(--border)] rounded-xl p-3.5 space-y-2 bg-[var(--background)]">
+          <div class="font-semibold">Project Funding Source (Excel)</div>
+          <p class="text-[var(--muted-foreground)]">Donations linked by PBAS Project Number &amp; T4 funding code.</p>
+          <button data-export="project-funding" class="px-3 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer">Download CSV</button>
+        </div>
+        <div class="border border-[var(--border)] rounded-xl p-3.5 space-y-2 bg-[var(--background)]">
+          <div class="font-semibold">Report Submission List (Excel)</div>
+          <p class="text-[var(--muted-foreground)]">Project reports due within the <strong>next 6 months</strong> (plus overdue).</p>
+          <button data-export="report-submission" class="px-3 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer">Download CSV</button>
+        </div>
+        <div class="border border-[var(--border)] rounded-xl p-3.5 space-y-2 bg-[var(--background)] sm:col-span-2">
+          <div class="font-semibold">Event Donation List (Excel)</div>
+          <p class="text-[var(--muted-foreground)]">Event ID, Name, Date, Participant Client Number &amp; donation by each participant.</p>
+          <button data-export="event-donations" class="px-3 py-1 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer">Download CSV</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add New Record Modal -->
+  <div id="addModalBackdrop" class="fixed inset-0 z-50 hidden bg-black/30 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-[var(--card)] border border-[var(--border)] rounded-xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-[var(--border)] bg-[var(--content)] flex items-center justify-between">
+        <h3 class="text-sm font-semibold">Add New Record (Demo)</h3>
+        <button id="btnCloseAddModal" class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] text-lg leading-none cursor-pointer">&times;</button>
+      </div>
+      <form id="addRecordForm" class="p-5 space-y-3 text-xs">
+        <div>
+          <label class="block text-[var(--muted-foreground)] mb-1">Target SharePoint List</label>
+          <select id="newRecordList" class="w-full px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+            <option value="interactions">Meeting / Call History (Interactions)</option>
+            <option value="donations">Donations (with T4)</option>
+            <option value="bps">BPS (Annual Check)</option>
+            <option value="dd">Due Diligence (Annual Review)</option>
+            <option value="consent">Informed Consent (Annual)</option>
+            <option value="events">Event Attendance &amp; Donation</option>
+            <option value="receipts">Donation Receipts</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[var(--muted-foreground)] mb-1">Donor (Lookup → Client Number / Donor ID)</label>
+          <select id="newRecordDonor" class="w-full px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]"></select>
+        </div>
+        <div id="dynamicFormFields" class="space-y-3"></div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" id="btnCancelAddModal" class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer">Cancel</button>
+          <button type="submit" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer">Save Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const TODAY = "2026-12-31";
+
+    function createInitialData() {
+      return {
+        rdManagers: [
+          { staffId: "STF-001", name: "Alex Lam", email: "alex.lam@yourorg.org", accessRight: "Admin" },
+          { staffId: "STF-002", name: "Grace Ho", email: "grace.ho@yourorg.org", accessRight: "Relationship Manager" },
+          { staffId: "STF-003", name: "David Cheung", email: "david.cheung@yourorg.org", accessRight: "Read-Only" }
+        ],
+        donors: [
+          {
+            donorId: "D-0001", prefix: "Ms.", firstName: "Mei Ling", lastName: "Chan", chineseName: "陳美玲",
+            gender: "Female", donorType: "Individual", donorCategory: "Major Donor",
+            language: "Bilingual", onshoreOffshore: "Onshore", country: "Hong Kong",
+            mailingAddress: "Suite 1802, Harbour Centre, Wan Chai, HK",
+            whatsapp: "+852 9000 0001", wechat: "meiling_c", mobilePhone: "+852 9000 0001", officeNumber: "+852 2800 0001",
+            email: "meiling.chan@example.org", org: "Harbour Tech Ltd", jobTitle: "VP Operations",
+            stage: "Major Donor", accountManager: "alex.lam@yourorg.org",
+            bpsLatest: "Completed (2026)", ddLatest: "Cleared (2026)", referral: "Board Member",
+            interests: ["Education", "Disaster Relief", "Hardware"],
+            requirements: ["Reporting", "Annual Briefing", "Plaque"],
+            annualReportAck: true,
+            firstGiftDate: "2024-03-15", lastGiftDate: "2026-10-12", lastContactDate: "2026-11-20",
+            optIn: "Yes", consentFile: { name: "D-0001_Consent_2026.pdf", type: "application/pdf", size: "148 KB", uploadedAt: "2026-03-15", url: null },
+            notes: "Prefers annual impact report and Q4 briefing call.",
+            basePriorGifts: 35000, basePriorCount: 2
+          },
+          {
+            donorId: "D-0002", prefix: "Mr.", firstName: "Ka Ho", lastName: "Wong", chineseName: "黃家豪",
+            gender: "Male", donorType: "Individual", donorCategory: "Individual",
+            language: "Traditional Chinese", onshoreOffshore: "Onshore", country: "Hong Kong",
+            mailingAddress: "Flat B, 12/F, Kowloon Tower, TST, HK",
+            whatsapp: "+852 9000 0002", wechat: "", mobilePhone: "+852 9000 0002", officeNumber: "+852 2700 0002",
+            email: "kaho.wong@example.com", org: "Pacific Logistics", jobTitle: "Director",
+            stage: "Active", accountManager: "grace.ho@yourorg.org",
+            bpsLatest: "Completed (2026)", ddLatest: "Cleared (2026)", referral: "Direct",
+            interests: ["Disaster Relief", "Health", "Software"],
+            requirements: ["Reporting", "Video"],
+            annualReportAck: true,
+            firstGiftDate: "2025-06-01", lastGiftDate: "2026-08-20", lastContactDate: "2026-10-05",
+            optIn: "Yes", consentFile: null, notes: "Met at 2025 Charity Gala. Open to matching gift inquiry.",
+            basePriorGifts: 0, basePriorCount: 0
+          },
+          {
+            donorId: "D-0003", prefix: "N/A", firstName: "", lastName: "", chineseName: "洋紫荊基金會",
+            gender: "N/A", donorType: "Foundation", donorCategory: "Foundation",
+            language: "English", onshoreOffshore: "Onshore", country: "Hong Kong",
+            mailingAddress: "25/F, Central Plaza, Central, HK",
+            whatsapp: "", wechat: "", mobilePhone: "", officeNumber: "+852 2000 0003",
+            email: "grants@bauhinia-example.org", org: "Bauhinia Foundation", jobTitle: "Program Officer",
+            stage: "Major Donor", accountManager: "alex.lam@yourorg.org",
+            bpsLatest: "Completed (2026)", ddLatest: "Cleared (2026)", referral: "Executive Director",
+            interests: ["Education", "General", "Software"],
+            requirements: ["Reporting", "Site Visit", "Plaque"],
+            annualReportAck: true,
+            firstGiftDate: "2024-09-01", lastGiftDate: "2026-09-01", lastContactDate: "2026-12-01",
+            optIn: "Yes", consentFile: null, notes: "Annual grant cycle closes each July. Requires financial summary.",
+            basePriorGifts: 0, basePriorCount: 1
+          },
+          {
+            donorId: "D-0004", prefix: "Mr.", firstName: "Siu Fung", lastName: "Lam", chineseName: "林少鋒",
+            gender: "Male", donorType: "Individual", donorCategory: "Community",
+            language: "Simplified Chinese", onshoreOffshore: "Offshore", country: "Mainland China",
+            mailingAddress: "Room 902, Futian Business Bldg, Shenzhen",
+            whatsapp: "", wechat: "siufung_sz", mobilePhone: "+86 138 0000 0004", officeNumber: "",
+            email: "siufung.lam@example.net", org: "", jobTitle: "",
+            stage: "Cultivation", accountManager: "grace.ho@yourorg.org",
+            bpsLatest: "Not Started", ddLatest: "Not Started", referral: "Website",
+            interests: ["Disaster Relief"],
+            requirements: ["Reporting"],
+            annualReportAck: false,
+            firstGiftDate: "2026-01-12", lastGiftDate: "2026-01-12", lastContactDate: "2026-03-01",
+            optIn: "Yes", consentFile: null, notes: "Subscribed to newsletter after emergency appeal. ~1 yr since last gift (Ask Alert demo).",
+            basePriorGifts: 0, basePriorCount: 0
+          },
+          {
+            donorId: "D-0005", prefix: "N/A", firstName: "", lastName: "", chineseName: "銀峰控股有限公司",
+            gender: "N/A", donorType: "Corporate", donorCategory: "Corporate Partner",
+            language: "English", onshoreOffshore: "Offshore", country: "Singapore",
+            mailingAddress: "10 Marina Blvd, #22-01, Singapore 018983",
+            whatsapp: "+65 9000 0005", wechat: "", mobilePhone: "", officeNumber: "+65 6000 0005",
+            email: "csr@silverpeak-example.com", org: "SilverPeak Holdings", jobTitle: "CSR Lead",
+            stage: "Lapsed", accountManager: "alex.lam@yourorg.org",
+            bpsLatest: "In Progress (2026)", ddLatest: "In Progress (2026)", referral: "Chamber of Commerce",
+            interests: ["Education", "Health", "Hardware"],
+            requirements: ["Reporting", "Video", "Site Visit"],
+            annualReportAck: false,
+            firstGiftDate: "2024-05-10", lastGiftDate: "2025-12-20", lastContactDate: "2025-11-10",
+            optIn: "Yes", consentFile: null, notes: "Last gift ~1 year ago (triggers Ask Alert!). Schedule re-engagement meeting.",
+            basePriorGifts: 25000, basePriorCount: 2
+          },
+          {
+            donorId: "D-0006", prefix: "Dr.", firstName: "Tsz Yan", lastName: "Ng", chineseName: "吳子欣",
+            gender: "Female", donorType: "Individual", donorCategory: "Individual",
+            language: "Traditional Chinese", onshoreOffshore: "Onshore", country: "Hong Kong",
+            mailingAddress: "88 Nathan Road, Tsim Sha Tsui, HK",
+            whatsapp: "+852 9000 0006", wechat: "dr_ng_hk", mobilePhone: "+852 9000 0006", officeNumber: "+852 2300 0006",
+            email: "tszyan.ng@example.org", org: "Kowloon Clinic", jobTitle: "Physician",
+            stage: "Prospect", accountManager: "grace.ho@yourorg.org",
+            bpsLatest: "Not Started", ddLatest: "Not Started", referral: "Wong Ka Ho",
+            interests: ["Health", "Hardware"],
+            requirements: ["Site Visit"],
+            annualReportAck: false,
+            firstGiftDate: "", lastGiftDate: "", lastContactDate: "2026-12-10",
+            optIn: "Yes", consentFile: null, notes: "Referred by Wong Ka Ho; interested in health outreach projects.",
+            basePriorGifts: 0, basePriorCount: 0
+          }
+        ],
+        projects: [
+          { projNo: "260001", name: "2026 Annual Appeal", status: "Active", startDate: "2026-01-01", endDate: "2026-12-31", reportSchedule: "Semi-Annual", nextReportDue: "2027-01-20", reportSubmitted: false, goal: 500000, fundingT4: "T4-AA-2026", baseRaised: 15000, lead: "alex.lam@yourorg.org", desc: "General unrestricted operating support for 2026 programs." },
+          { projNo: "260002", name: "Emergency Flood Relief 2026", status: "Active", startDate: "2026-07-01", endDate: "2026-12-31", reportSchedule: "Quarterly", nextReportDue: "2026-12-15", reportSubmitted: false, goal: 200000, fundingT4: "T4-EFR-2026", baseRaised: 30000, lead: "grace.ho@yourorg.org", desc: "Rapid response fund for flood-affected communities." },
+          { projNo: "260003", name: "2026 Community Health Drive", status: "Completed", startDate: "2026-02-01", endDate: "2026-06-30", reportSchedule: "End of Project", nextReportDue: "2026-08-30", reportSubmitted: true, goal: 150000, fundingT4: "T4-CHD-2026", baseRaised: 15000, lead: "grace.ho@yourorg.org", desc: "Mobile clinic equipment and preventive health workshops." },
+          { projNo: "270001", name: "2027 Spring Gala", status: "Planned", startDate: "2027-01-15", endDate: "2027-04-30", reportSchedule: "Annual", nextReportDue: "2027-05-30", reportSubmitted: false, goal: 800000, fundingT4: "T4-SG-2027", baseRaised: 0, lead: "alex.lam@yourorg.org", desc: "Annual flagship fundraising dinner and silent auction." }
+        ],
+        donations: [
+          { ref: "DON-2026-0001", donorId: "D-0004", project: "260002", t4: "T4-EFR-2026", giftType: "One-Time", amount: 1500, date: "2026-01-12", method: "FPS", status: "Received", restriction: "Emergency", notes: "Online appeal response." },
+          { ref: "DON-2026-0002", donorId: "D-0002", project: "260003", t4: "T4-CHD-2026", giftType: "One-Time", amount: 10000, date: "2026-04-12", method: "Bank Transfer", status: "Received", restriction: "Restricted - Program", notes: "Bank ref #BK20260412." },
+          { ref: "DON-2026-0003", donorId: "D-0002", project: "260002", t4: "T4-EFR-2026", giftType: "One-Time", amount: 5000, date: "2026-08-20", method: "Credit Card", status: "Received", restriction: "Emergency", notes: "Follow-up gift after update call." },
+          { ref: "DON-2026-0004", donorId: "D-0003", project: "260001", t4: "T4-AA-2026", giftType: "One-Time", amount: 120000, date: "2026-09-01", method: "Bank Transfer", status: "Received", restriction: "Unrestricted", notes: "Annual grant disbursement." },
+          { ref: "DON-2026-0005", donorId: "D-0001", project: "260001", t4: "T4-AA-2026", giftType: "One-Time", amount: 30000, date: "2026-10-12", method: "Bank Transfer", status: "Received", restriction: "Unrestricted", notes: "Awaiting personalized thank-you and Donation Receipt." },
+          { ref: "PENDING-2026-01", donorId: "D-0001", project: "270001", t4: "T4-SG-2027", giftType: "Pledge", amount: 50000, date: "2026-12-15", method: "Bank Transfer", status: "Pledged", restriction: "Unrestricted", notes: "Verbal pledge for gala table sponsorship." }
+        ],
+        interactions: [
+          { id: 1, title: "Q4 Stewardship Call", donorId: "D-0001", project: "260001", channel: "Phone Call", direction: "Outbound", date: "2026-11-20 14:30", outcome: "Committed", details: "Confirmed interest in sponsoring 2027 Spring Gala table.", nextFollowUp: "2026-12-28", followUpStatus: "Open", staff: "alex.lam@yourorg.org" },
+          { id: 2, title: "Annual Grant Report Submission", donorId: "D-0003", project: "260001", channel: "Email", direction: "Outbound", date: "2026-12-01 10:00", outcome: "Positive", details: "Sent mid-year financial and beneficiary report.", nextFollowUp: "2027-01-15", followUpStatus: "Open", staff: "alex.lam@yourorg.org" },
+          { id: 3, title: "Introductory Coffee Meeting", donorId: "D-0006", project: "260003", channel: "Meeting (In-Person)", direction: "Outbound", date: "2026-12-10 15:00", outcome: "Follow-Up Needed", details: "Shared program overview; send volunteer packet next week.", nextFollowUp: "2026-12-29", followUpStatus: "Open", staff: "grace.ho@yourorg.org" },
+          { id: 4, title: "Lapsed Donor Re-Engagement", donorId: "D-0005", project: "260001", channel: "Email", direction: "Outbound", date: "2025-11-10 09:30", outcome: "No Response", details: "Sent 2025 impact highlights; no reply yet.", nextFollowUp: "2026-12-30", followUpStatus: "Open", staff: "alex.lam@yourorg.org" },
+          { id: 5, title: "Flood Relief Thank-You Note", donorId: "D-0002", project: "260002", channel: "Email", direction: "Outbound", date: "2026-10-05 11:15", outcome: "Positive", details: "Thanked donor for flood relief gift; appreciated field photos.", nextFollowUp: "", followUpStatus: "Completed", staff: "grace.ho@yourorg.org" }
+        ],
+        bps: [
+          { id: "BPS-2024-D-0001", donorId: "D-0001", year: 2024, date: "2024-03-10", status: "Completed", reviewer: "alex.lam@yourorg.org", outcome: "Pass", nextReview: "2025-03-10", notes: "Initial 2024 BPS check completed." },
+          { id: "BPS-2025-D-0001", donorId: "D-0001", year: 2025, date: "2025-03-12", status: "Completed", reviewer: "alex.lam@yourorg.org", outcome: "Pass", nextReview: "2026-03-12", notes: "Annual 2025 BPS renewal cleared." },
+          { id: "BPS-2026-D-0001", donorId: "D-0001", year: 2026, date: "2026-03-15", status: "Completed", reviewer: "alex.lam@yourorg.org", outcome: "Pass", nextReview: "2027-03-15", notes: "Annual 2026 BPS renewal completed with no issues." },
+          { id: "BPS-2026-D-0002", donorId: "D-0002", year: 2026, date: "2026-04-08", status: "Completed", reviewer: "grace.ho@yourorg.org", outcome: "Pass", nextReview: "2027-04-08", notes: "2026 annual BPS completed." },
+          { id: "BPS-2026-D-0003", donorId: "D-0003", year: 2026, date: "2026-07-01", status: "Completed", reviewer: "alex.lam@yourorg.org", outcome: "Pass", nextReview: "2027-07-01", notes: "Foundation annual BPS prior to grant cycle." },
+          { id: "BPS-2026-D-0005", donorId: "D-0005", year: 2026, date: "", status: "In Progress", reviewer: "alex.lam@yourorg.org", outcome: "Pending", nextReview: "2026-12-31", notes: "Awaiting updated corporate documentation." }
+        ],
+        dd: [
+          { id: "DD-2024-D-0001", donorId: "D-0001", year: 2024, type: "Initial", date: "2024-03-10", status: "Cleared", risk: "Low", reviewer: "alex.lam@yourorg.org", nextReview: "2025-03-10", notes: "Initial onboarding due diligence cleared." },
+          { id: "DD-2025-D-0001", donorId: "D-0001", year: 2025, type: "Annual Renewal", date: "2025-03-12", status: "Cleared", risk: "Low", reviewer: "alex.lam@yourorg.org", nextReview: "2026-03-12", notes: "2025 annual renewal cleared; no adverse media." },
+          { id: "DD-2026-D-0001", donorId: "D-0001", year: 2026, type: "Annual Renewal", date: "2026-03-15", status: "Cleared", risk: "Low", reviewer: "alex.lam@yourorg.org", nextReview: "2027-03-15", notes: "2026 annual renewal cleared." },
+          { id: "DD-2026-D-0002", donorId: "D-0002", year: 2026, type: "Annual Renewal", date: "2026-04-08", status: "Cleared", risk: "Low", reviewer: "grace.ho@yourorg.org", nextReview: "2027-04-08", notes: "Routine annual screening completed." },
+          { id: "DD-2026-D-0003", donorId: "D-0003", year: 2026, type: "Enhanced (EDD)", date: "2026-07-02", status: "Cleared", risk: "Medium", reviewer: "alex.lam@yourorg.org", nextReview: "2027-07-02", notes: "EDD completed due to major foundation grant amount." },
+          { id: "DD-2026-D-0005", donorId: "D-0005", year: 2026, type: "Annual Renewal", date: "2026-11-15", status: "In Progress", risk: "Medium", reviewer: "alex.lam@yourorg.org", nextReview: "2026-12-31", notes: "Waiting for updated beneficial ownership declaration." }
+        ],
+        consentHistory: [
+          { id: "IC-2025-D-0001", donorId: "D-0001", year: 2025, consented: true, date: "2025-03-12", fileName: "D-0001_Consent_2025.pdf", notes: "Annual renewal signed at briefing." },
+          { id: "IC-2026-D-0001", donorId: "D-0001", year: 2026, consented: true, date: "2026-03-15", fileName: "D-0001_Consent_2026.pdf", notes: "Signed PDF uploaded." },
+          { id: "IC-2026-D-0002", donorId: "D-0002", year: 2026, consented: true, date: "2026-04-08", fileName: "", notes: "Opted in via event registration form." },
+          { id: "IC-2026-D-0003", donorId: "D-0003", year: 2026, consented: true, date: "2026-07-01", fileName: "", notes: "Corporate comms consent confirmed." }
+        ],
+        events: [
+          { eventId: "EVT-2026-01", name: "2026 Charity Gala", date: "2026-04-12", donorId: "D-0002", donation: 10000, status: "Attended", notes: "Table 3 VIP guest." },
+          { eventId: "EVT-2026-01", name: "2026 Charity Gala", date: "2026-04-12", donorId: "D-0001", donation: 20000, status: "Attended", notes: "Keynote sponsor table." },
+          { eventId: "EVT-2026-02", name: "Annual Impact Forum", date: "2026-10-15", donorId: "D-0003", donation: 0, status: "Attended", notes: "Foundation program officer attended." },
+          { eventId: "EVT-2026-02", name: "Annual Impact Forum", date: "2026-10-15", donorId: "D-0006", donation: 0, status: "Registered", notes: "Guest of Wong Ka Ho." }
+        ],
+        receipts: [
+          { receiptNo: "FIN-2026-0001", receiptDate: "2026-01-13", donorId: "D-0004", donationRef: "DON-2026-0001", amount: 1500, sentDate: "2026-01-14", notes: "E-receipt emailed." },
+          { receiptNo: "FIN-2026-0002", receiptDate: "2026-04-13", donorId: "D-0002", donationRef: "DON-2026-0002", amount: 10000, sentDate: "2026-04-13", notes: "E-receipt emailed." },
+          { receiptNo: "FIN-2026-0003", receiptDate: "2026-08-21", donorId: "D-0002", donationRef: "DON-2026-0003", amount: 5000, sentDate: "2026-08-21", notes: "E-receipt emailed." },
+          { receiptNo: "FIN-2026-0004", receiptDate: "2026-09-02", donorId: "D-0003", donationRef: "DON-2026-0004", amount: 120000, sentDate: "2026-09-03", notes: "Hard copy + PDF sent to Finance." }
+        ],
+        newsletters: [
+          { id: "NL-2026-001", subject: "Spring 2026 Impact Update", sentDate: "2026-03-25", recipients: ["D-0001", "D-0002", "D-0003", "D-0004"], notes: "Featured mobile clinic milestones." },
+          { id: "NL-2026-002", subject: "Emergency Flood Relief Field Report", sentDate: "2026-09-10", recipients: ["D-0001", "D-0002", "D-0003", "D-0005"], notes: "Photos and beneficiary numbers from field team." },
+          { id: "NL-2026-003", subject: "Year-End Gratitude & 2027 Outlook", sentDate: "2026-12-18", recipients: ["D-0001", "D-0002", "D-0003", "D-0006"], notes: "Sent only to opted-in donors." }
+        ]
+      };
+    }
+
+    let state = {
+      data: createInitialData(),
+      activeTab: "donors",
+      donorView: "table",
+      search: "",
+      secondaryFilter: "ALL",
+      yearMode: "calendar",
+      yearFilter: "ALL",
+      donorFilters: { onshore: "ALL", country: "ALL", language: "ALL", category: "ALL", rdMgr: "ALL" },
+      drawerDonorId: null,
+      drawerTab: "overview"
+    };
+
+    const formatHKD = (n) => "HK$ " + Number(n || 0).toLocaleString("en-HK");
+    const shortName = (email) => {
+      const m = state.data.rdManagers.find(x => x.email === email);
+      return m ? m.name : (email || "").split("@")[0];
+    };
+    const daysBetween = (d1, d2) => Math.round((new Date(d2) - new Date(d1)) / (1000 * 60 * 60 * 24));
+
+    function getCalendarYear(dateStr) {
+      if (!dateStr) return null;
+      const m = String(dateStr).match(/^(\d{4})-(\d{2})/);
+      return m ? Number(m[1]) : null;
+    }
+    function getFiscalYear(dateStr) {
+      if (!dateStr) return null;
+      const m = String(dateStr).match(/^(\d{4})-(\d{2})/);
+      if (!m) return null;
+      const yr = Number(m[1]), mo = Number(m[2]);
+      return mo >= 10 ? yr + 1 : yr;
+    }
+    function getPeriodBounds() {
+      if (state.yearFilter === "ALL") return null;
+      const yr = Number(state.yearFilter);
+      return state.yearMode === "fiscal"
+        ? { start: `${yr - 1}-10-01`, end: `${yr}-09-30`, label: `FY${yr}` }
+        : { start: `${yr}-01-01`, end: `${yr}-12-31`, label: `CY ${yr}` };
+    }
+    function getRecordYear(dateStr, fb = null) {
+      if (!dateStr && fb !== null) return Number(fb);
+      return state.yearMode === "fiscal" ? getFiscalYear(dateStr) : getCalendarYear(dateStr);
+    }
+    function matchesSelectedYear(dateStr, fb = null) {
+      if (state.yearFilter === "ALL") return true;
+      return getRecordYear(dateStr, fb) === Number(state.yearFilter);
+    }
+    function formatPeriodBadge(dateStr, fb = null) {
+      const yr = getRecordYear(dateStr, fb);
+      return yr ? (state.yearMode === "fiscal" ? `FY${yr}` : String(yr)) : "";
+    }
+    function getAvailableYears() {
+      const yrs = new Set();
+      const add = (dt, fb = null) => { const y = getRecordYear(dt, fb); if (y) yrs.add(y); };
+      state.data.donations.forEach(g => add(g.date));
+      state.data.interactions.forEach(i => add(i.date));
+      state.data.bps.forEach(b => add(b.date, b.year));
+      state.data.dd.forEach(r => add(r.date, r.year));
+      state.data.consentHistory.forEach(c => add(c.date, c.year));
+      state.data.events.forEach(ev => add(ev.date));
+      state.data.receipts.forEach(rc => add(rc.receiptDate));
+      state.data.newsletters.forEach(nl => add(nl.sentDate));
+      return Array.from(yrs).sort((a, b) => b - a);
+    }
+
+    function getDonorById(id) { return state.data.donors.find(d => d.donorId === id); }
+    function getProjectByNo(no) { return state.data.projects.find(p => p.projNo === no); }
+    function getDonorDisplayName(d) {
+      if (!d) return "Unknown";
+      if (d.firstName || d.lastName) return `${d.prefix && d.prefix !== "N/A" ? d.prefix + " " : ""}${d.firstName} ${d.lastName}`.trim();
+      return d.org || d.chineseName || d.donorId;
+    }
+    function getDonorSearchText(d) {
+      return `${d.donorId} ${d.prefix} ${d.firstName} ${d.lastName} ${d.chineseName} ${d.org} ${d.jobTitle} ${d.email} ${d.mobilePhone} ${d.officeNumber} ${d.whatsapp} ${d.wechat} ${d.country} ${d.language} ${d.donorCategory} ${d.onshoreOffshore} ${d.referral} ${d.mailingAddress} ${d.accountManager} ${d.consentFile ? d.consentFile.name : ""} ${d.notes}`;
+    }
+    function matchesSearch(str) {
+      if (!state.search) return true;
+      return (str || "").toLowerCase().includes(state.search.toLowerCase());
+    }
+    function computeDonorTotals(d, filtered = false) {
+      const received = state.data.donations.filter(g => g.donorId === d.donorId && g.status === "Received" && (!filtered || matchesSelectedYear(g.date)));
+      const total = (filtered && state.yearFilter !== "ALL" ? 0 : d.basePriorGifts) + received.reduce((s, g) => s + Number(g.amount), 0);
+      let tier = "None";
+      if (total >= 50000) tier = "Major";
+      else if (total >= 10000) tier = "Gold";
+      else if (total >= 2500) tier = "Silver";
+      else if (total > 0) tier = "Bronze";
+      return { total, count: received.length, tier };
+    }
+    function computeProjectRaised(p) {
+      const received = state.data.donations.filter(g => g.project === p.projNo && g.status === "Received");
+      return p.baseRaised + received.reduce((s, g) => s + Number(g.amount), 0);
+    }
+
+    function getFilteredDonors() {
+      return state.data.donors.filter(d => {
+        const okStage = state.secondaryFilter === "ALL" || d.stage === state.secondaryFilter;
+        const okOnshore = state.donorFilters.onshore === "ALL" || d.onshoreOffshore === state.donorFilters.onshore;
+        const okCountry = state.donorFilters.country === "ALL" || d.country === state.donorFilters.country;
+        const okLang = state.donorFilters.language === "ALL" || d.language === state.donorFilters.language;
+        const okCat = state.donorFilters.category === "ALL" || d.donorCategory === state.donorFilters.category;
+        const okMgr = state.donorFilters.rdMgr === "ALL" || d.accountManager === state.donorFilters.rdMgr;
+        const okYear = state.yearFilter === "ALL" ||
+          state.data.donations.some(g => g.donorId === d.donorId && matchesSelectedYear(g.date)) ||
+          state.data.interactions.some(i => i.donorId === d.donorId && matchesSelectedYear(i.date)) ||
+          state.data.bps.some(b => b.donorId === d.donorId && matchesSelectedYear(b.date, b.year)) ||
+          state.data.dd.some(r => r.donorId === d.donorId && matchesSelectedYear(r.date, r.year)) ||
+          matchesSelectedYear(d.lastGiftDate) || matchesSelectedYear(d.lastContactDate);
+        return okStage && okOnshore && okCountry && okLang && okCat && okMgr && okYear && matchesSearch(getDonorSearchText(d));
+      });
+    }
+
+    function showToast(title, body) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastTitle").textContent = title;
+      document.getElementById("toastBody").textContent = body;
+      toast.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.add("hidden"), 4500);
+    }
+
+    function badgeClass(value) {
+      const v = (value || "").toLowerCase();
+      if (["major donor", "received", "completed", "cleared", "pass", "low", "active", "attended", "admin", "yes", "submitted"].includes(v)) {
+        return "bg-[var(--success)]/15 text-[var(--success)] border-[var(--success)]/30";
+      }
+      if (["in progress", "pending", "medium", "solicited", "pledged", "conditional", "planned", "registered", "due in 1 mo"].includes(v)) {
+        return "bg-[var(--warning)]/15 text-[var(--warning)] border-[var(--warning)]/30";
+      }
+      if (["lapsed", "flagged", "high", "declined", "cancelled", "expired", "overdue"].includes(v)) {
+        return "bg-[var(--error)]/15 text-[var(--error)] border-[var(--error)]/30";
+      }
+      if (["cultivation", "open", "relationship manager"].includes(v)) {
+        return "bg-[var(--primary)]/15 text-[var(--link)] border-[var(--primary)]/30";
+      }
+      return "bg-[var(--content)] text-[var(--muted-foreground)] border-[var(--border)]";
+    }
+    const pill = (text) => `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border whitespace-nowrap ${badgeClass(text)}">${text || "—"}</span>`;
+    function donorLinkBtn(donorId, showName = false) {
+      const d = getDonorById(donorId);
+      const name = showName && d ? ` <span class="text-[var(--muted-foreground)] font-sans font-normal">${getDonorDisplayName(d)}</span>` : "";
+      return `<button data-open-donor="${donorId}" class="font-mono text-xs font-semibold text-[var(--link)] hover:underline cursor-pointer whitespace-nowrap">${donorId}${name}</button>`;
+    }
+
+    // Export utilities
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    function toCSV(headers, rows) {
+      const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      return "\uFEFF" + [headers.map(esc).join(","), ...rows.map(r => r.map(esc).join(","))].join("\n");
+    }
+    function exportDonorWord(donorId) {
+      const d = getDonorById(donorId);
+      if (!d) return;
+      const t = computeDonorTotals(d);
+      const gifts = state.data.donations.filter(g => g.donorId === donorId);
+      const ints = state.data.interactions.filter(i => i.donorId === donorId);
+      const bpsRows = state.data.bps.filter(b => b.donorId === donorId);
+      const ddRows = state.data.dd.filter(r => r.donorId === donorId);
+      const icRows = state.data.consentHistory.filter(c => c.donorId === donorId);
+      const evRows = state.data.events.filter(e => e.donorId === donorId);
+      const html = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">
+        <head><meta charset="utf-8"><title>Donor Profile - ${d.donorId}</title></head>
+        <body style="font-family:Segoe UI,Arial,sans-serif;color:#222;line-height:1.5;">
+          <h1 style="color:#c9621a;border-bottom:2px solid #ea8439;padding-bottom:6px;">Donor Profile — ${d.donorId} (${getDonorDisplayName(d)})</h1>
+          <p><strong>Chinese Name:</strong> ${d.chineseName || "—"} | <strong>Category:</strong> ${d.donorCategory} | <strong>Type:</strong> ${d.donorType} | <strong>Account Manager:</strong> ${shortName(d.accountManager)}</p>
+          <p><strong>Lifetime Giving:</strong> ${formatHKD(t.total)} | <strong>Tier:</strong> ${t.tier} | <strong>Annual Report Ack:</strong> ${d.annualReportAck ? "Yes" : "No"} | <strong>Comms Consent:</strong> ${d.optIn}</p>
+          <h3>Contact Information</h3>
+          <p>Email: ${d.email} | Mobile: ${d.mobilePhone || "—"} | Office: ${d.officeNumber || "—"} | WhatsApp: ${d.whatsapp || "—"} | WeChat: ${d.wechat || "—"}</p>
+          <p>Onshore/Offshore: ${d.onshoreOffshore} | Country: ${d.country} | Language: ${d.language} | Address: ${d.mailingAddress || "—"}</p>
+          <p><strong>Interests:</strong> ${d.interests.join(", ")} | <strong>Requirements:</strong> ${d.requirements.join(", ")}</p>
+          <h3>Donation History (with T4)</h3>
+          <table border="1" cellspacing="0" cellpadding="5" style="border-collapse:collapse;width:100%;font-size:12px;">
+            <tr><th>Ref</th><th>Project (PBAS)</th><th>T4</th><th>Date</th><th>Amount</th><th>Status</th></tr>
+            ${gifts.map(g => `<tr><td>${g.ref}</td><td>${g.project}</td><td>${g.t4}</td><td>${g.date}</td><td>${formatHKD(g.amount)}</td><td>${g.status}</td></tr>`).join("")}
+          </table>
+          <h3>Annual Compliance (BPS / DD / Informed Consent)</h3>
+          <p>BPS records: ${bpsRows.map(b => `${b.year}: ${b.status}`).join("; ") || "None"}<br/>
+          DD records: ${ddRows.map(r => `${r.year}: ${r.status} (${r.risk})`).join("; ") || "None"}<br/>
+          Informed Consent: ${icRows.map(c => `${c.year}: ${c.consented ? "Yes" : "No"}`).join("; ") || "None"}</p>
+          <h3>Meeting / Call History &amp; Events</h3>
+          <p>${ints.map(i => `${i.date} — ${i.title} (${i.channel}): ${i.details}`).join("<br/>") || "None"}</p>
+          <p>${evRows.map(e => `${e.date} — ${e.name}: ${formatHKD(e.donation)} (${e.status})`).join("<br/>") || "No event records"}</p>
+        </body></html>`;
+      downloadFile(`Donor_Profile_${d.donorId}.doc`, html, "application/msword");
+      showToast("Word Profile Exported", `Downloaded Donor_Profile_${d.donorId}.doc`);
+    }
+
+    // Alerts
+    function renderAlerts() {
+      const askDonors = state.data.donors.filter(d => {
+        if (!d.lastGiftDate) return false;
+        const diff = daysBetween(d.lastGiftDate, TODAY);
+        return diff >= 335 && diff <= 395;
+      });
+      const reportAlerts = state.data.projects.filter(p => !p.reportSubmitted && p.nextReportDue).map(p => {
+        const diff = daysBetween(TODAY, p.nextReportDue);
+        return { ...p, diff };
+      }).filter(p => p.diff <= 31).sort((a, b) => a.diff - b.diff);
+
+      document.getElementById("alertsBar").innerHTML = `
+        <div class="bg-[var(--card)] border border-[var(--warning)]/40 rounded-xl px-4 py-3 text-xs flex items-start gap-3">
+          <span class="px-2 py-0.5 rounded-full bg-[var(--warning)]/15 text-[var(--warning)] font-semibold shrink-0">Ask Alert</span>
+          <div class="min-w-0 flex-1">
+            <div class="font-semibold">Last donation is ~1 year ago (${askDonors.length})</div>
+            <div class="text-[var(--muted-foreground)] mt-0.5 flex flex-wrap gap-x-2 gap-y-1">
+              ${askDonors.length ? askDonors.map(d => `<button data-open-donor="${d.donorId}" class="text-[var(--link)] hover:underline cursor-pointer font-medium">${d.donorId} ${getDonorDisplayName(d)} (${d.lastGiftDate})</button>`).join(" · ") : "No donors currently at 1-year mark."}
+            </div>
+          </div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--error)]/40 rounded-xl px-4 py-3 text-xs flex items-start gap-3">
+          <span class="px-2 py-0.5 rounded-full bg-[var(--error)]/15 text-[var(--error)] font-semibold shrink-0">Report Due</span>
+          <div class="min-w-0 flex-1">
+            <div class="font-semibold">Overdue or due in 1 month (${reportAlerts.length})</div>
+            <div class="text-[var(--muted-foreground)] mt-0.5 space-y-0.5">
+              ${reportAlerts.length ? reportAlerts.map(p => `
+                <div>
+                  <span class="font-mono font-semibold text-[var(--foreground)]">${p.projNo}</span> ${p.name} —
+                  ${p.diff < 0 ? `<span class="text-[var(--error)] font-semibold">OVERDUE (${p.nextReportDue})</span>` : `<span class="text-[var(--warning)] font-semibold">Due in ${p.diff}d (${p.nextReportDue})</span>`}
+                </div>
+              `).join("") : "All project reports on track."}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderKPIs() {
+      const bounds = getPeriodBounds();
+      const suffix = bounds ? ` (${bounds.label})` : "";
+      const activeDonors = getFilteredDonors();
+      const periodGifts = state.data.donations.filter(g => g.status === "Received" && matchesSelectedYear(g.date));
+      const totalReceived = periodGifts.reduce((s, g) => s + Number(g.amount), 0);
+      const periodInts = state.data.interactions.filter(i => matchesSelectedYear(i.date));
+      const overdueCount = periodInts.filter(i => i.followUpStatus === "Open" && i.nextFollowUp && i.nextFollowUp < TODAY).length;
+      const reportsDue6m = state.data.projects.filter(p => !p.reportSubmitted && p.nextReportDue && daysBetween(TODAY, p.nextReportDue) <= 183).length;
+
+      const cards = [
+        { label: `Donors${suffix}`, value: activeDonors.length, sub: `${state.data.rdManagers.length} Account Managers`, accent: "text-[var(--foreground)]" },
+        { label: `Donation Received${suffix}`, value: formatHKD(totalReceived), sub: `${state.data.receipts.length} Donation Receipts issued`, accent: "text-[var(--success)]" },
+        { label: `Overdue Follow-Ups${suffix}`, value: overdueCount, sub: `${periodInts.filter(i => i.followUpStatus === "Open").length} open in period`, accent: overdueCount > 0 ? "text-[var(--error)]" : "text-[var(--foreground)]" },
+        { label: "Reports Due (6 mo)", value: reportsDue6m, sub: `${state.data.events.length} event attendance rows`, accent: reportsDue6m > 0 ? "text-[var(--warning)]" : "text-[var(--success)]" }
+      ];
+      document.getElementById("kpiGrid").innerHTML = cards.map(c => `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 min-w-0">
+          <div class="text-xs text-[var(--muted-foreground)] truncate">${c.label}</div>
+          <div class="text-lg sm:text-xl font-semibold mt-1 tabular-nums ${c.accent} truncate">${c.value}</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-0.5 truncate">${c.sub}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderTabs() {
+      const tabs = [
+        { id: "donors", label: "Donors", count: state.data.donors.length },
+        { id: "rdManagers", label: "Account Mgrs", count: state.data.rdManagers.length },
+        { id: "projects", label: "Projects (PBAS)", count: state.data.projects.length },
+        { id: "donations", label: "Donations (T4)", count: state.data.donations.length },
+        { id: "interactions", label: "Meetings/Calls", count: state.data.interactions.length },
+        { id: "bps", label: "BPS", count: state.data.bps.length },
+        { id: "dd", label: "Due Diligence", count: state.data.dd.length },
+        { id: "consent", label: "Informed Consent", count: state.data.consentHistory.length },
+        { id: "events", label: "Events", count: state.data.events.length },
+        { id: "receipts", label: "Donation Receipts", count: state.data.receipts.length },
+        { id: "newsletters", label: "Newsletters", count: state.data.newsletters.length }
+      ];
+      document.getElementById("tabBar").innerHTML = tabs.map(t => `
+        <button data-tab="${t.id}" class="px-2.5 py-2 text-xs font-medium rounded-t-lg border-b-2 transition flex items-center gap-1 cursor-pointer shrink-0 ${
+          state.activeTab === t.id
+            ? "border-[var(--primary)] text-[var(--link)] bg-[var(--card)]"
+            : "border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--content)]"
+        }">
+          <span>${t.label}</span>
+          <span class="px-1.5 py-0.5 rounded-full text-[11px] bg-[var(--content)] text-[var(--muted-foreground)] tabular-nums">${t.count}</span>
+        </button>
+      `).join("");
+    }
+
+    function renderControls() {
+      const filterEl = document.getElementById("secondaryFilter");
+      const yearEl = document.getElementById("yearFilter");
+      const toggleEl = document.getElementById("viewToggle");
+      const extraEl = document.getElementById("donorExtraFilters");
+
+      let options = null;
+      if (state.activeTab === "donors") options = ["ALL", "Major Donor", "Active", "Cultivation", "Prospect", "Lapsed"];
+      else if (state.activeTab === "bps") options = ["ALL", "Completed", "In Progress", "Pending"];
+      else if (state.activeTab === "dd") options = ["ALL", "Cleared", "In Progress", "Flagged"];
+      else if (state.activeTab === "donations") options = ["ALL", "Received", "Pledged"];
+      else if (state.activeTab === "interactions") options = ["ALL", "Open", "Completed"];
+      else if (state.activeTab === "projects") options = ["ALL", "Active", "Completed", "Planned"];
+
+      if (options) {
+        filterEl.classList.remove("hidden");
+        if (!options.includes(state.secondaryFilter)) state.secondaryFilter = "ALL";
+        filterEl.innerHTML = options.map(o => `<option value="${o}" ${o === state.secondaryFilter ? "selected" : ""}>${o === "ALL" ? "All Statuses" : o}</option>`).join("");
+      } else filterEl.classList.add("hidden");
+
+      document.querySelectorAll("[data-ymode]").forEach(btn => {
+        const active = btn.dataset.ymode === state.yearMode;
+        btn.className = `px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer ${
+          active ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+        }`;
+      });
+
+      const yrs = getAvailableYears();
+      if (state.yearFilter !== "ALL" && !yrs.includes(Number(state.yearFilter))) state.yearFilter = "ALL";
+      yearEl.innerHTML = [
+        `<option value="ALL" ${state.yearFilter === "ALL" ? "selected" : ""}>${state.yearMode === "fiscal" ? "All Fiscal Years" : "All Calendar Years"}</option>`,
+        ...yrs.map(y => `<option value="${y}" ${String(y) === String(state.yearFilter) ? "selected" : ""}>${state.yearMode === "fiscal" ? `FY${y} (Oct ${y - 1}–Sep ${y})` : `${y} (Jan–Dec ${y})`}</option>`)
+      ].join("");
+
+      if (state.activeTab === "donors") {
+        toggleEl.innerHTML = `
+          <button data-dview="table" class="px-2.5 py-1.5 rounded-lg text-xs border cursor-pointer ${state.donorView === "table" ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]" : "bg-[var(--card)] text-[var(--foreground)] border-[var(--border)]"}">List</button>
+          <button data-dview="board" class="px-2.5 py-1.5 rounded-lg text-xs border cursor-pointer ${state.donorView === "board" ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]" : "bg-[var(--card)] text-[var(--foreground)] border-[var(--border)]"}">Board</button>
+        `;
+        const uniq = (fn) => [...new Set(state.data.donors.map(fn).filter(Boolean))];
+        extraEl.classList.remove("hidden");
+        extraEl.innerHTML = `
+          <span class="font-semibold text-[var(--muted-foreground)]">Donor Filters:</span>
+          <select data-dfilter="onshore" class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)]">
+            <option value="ALL">Onshore/Offshore (All)</option>
+            <option ${state.donorFilters.onshore === "Onshore" ? "selected" : ""}>Onshore</option>
+            <option ${state.donorFilters.onshore === "Offshore" ? "selected" : ""}>Offshore</option>
+          </select>
+          <select data-dfilter="country" class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)]">
+            <option value="ALL">Country (All)</option>
+            ${uniq(d => d.country).map(v => `<option ${state.donorFilters.country === v ? "selected" : ""}>${v}</option>`).join("")}
+          </select>
+          <select data-dfilter="language" class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)]">
+            <option value="ALL">Language (All)</option>
+            ${uniq(d => d.language).map(v => `<option ${state.donorFilters.language === v ? "selected" : ""}>${v}</option>`).join("")}
+          </select>
+          <select data-dfilter="category" class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)]">
+            <option value="ALL">Category (All)</option>
+            ${uniq(d => d.donorCategory).map(v => `<option ${state.donorFilters.category === v ? "selected" : ""}>${v}</option>`).join("")}
+          </select>
+          <select data-dfilter="rdMgr" class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)]">
+            <option value="ALL">Account Manager (All)</option>
+            ${state.data.rdManagers.map(m => `<option value="${m.email}" ${state.donorFilters.rdMgr === m.email ? "selected" : ""}>${m.name}</option>`).join("")}
+          </select>
+        `;
+      } else {
+        toggleEl.innerHTML = "";
+        extraEl.classList.add("hidden");
+      }
+    }
+
+    function renderSearchSuggestions() {
+      const dd = document.getElementById("searchDropdown");
+      const clearBtn = document.getElementById("btnClearSearch");
+      const q = (state.search || "").trim();
+      clearBtn.classList.toggle("hidden", !q);
+      if (!q) { dd.classList.add("hidden"); dd.innerHTML = ""; return; }
+      const matches = state.data.donors.filter(d => getDonorSearchText(d).toLowerCase().includes(q.toLowerCase())).slice(0, 6);
+      if (!matches.length) {
+        dd.innerHTML = `<div class="px-3 py-2.5 text-xs text-[var(--muted-foreground)]">No matching donors found.</div>`;
+        dd.classList.remove("hidden");
+        return;
+      }
+      dd.innerHTML = matches.map(d => `
+        <button type="button" data-pick-donor="${d.donorId}" class="w-full text-left px-3 py-2 hover:bg-[var(--content)] transition cursor-pointer flex items-start justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="font-mono text-xs font-semibold text-[var(--link)]">${d.donorId}</span>
+              <span class="text-xs font-medium truncate">${getDonorDisplayName(d)}</span>
+              ${d.chineseName ? `<span class="text-xs text-[var(--muted-foreground)]">${d.chineseName}</span>` : ""}
+            </div>
+            <div class="text-[11px] text-[var(--muted-foreground)] truncate mt-0.5">${d.email} · ${d.country} · ${d.language}</div>
+          </div>
+          ${pill(d.stage)}
+        </button>
+      `).join("");
+      dd.classList.remove("hidden");
+    }
+
+    function renderMain() {
+      const container = document.getElementById("mainContent");
+      const tab = state.activeTab;
+
+      if (tab === "donors") {
+        const bounds = getPeriodBounds();
+        const rows = getFilteredDonors();
+        if (state.donorView === "board") {
+          const stages = ["Prospect", "Cultivation", "Active", "Major Donor", "Lapsed"];
+          container.innerHTML = `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              ${stages.map(st => {
+                const items = rows.filter(r => r.stage === st);
+                return `
+                  <div class="bg-[var(--content)] border border-[var(--border)] rounded-xl p-2.5 space-y-2 min-w-0">
+                    <div class="flex items-center justify-between px-1">
+                      <span class="text-xs font-semibold">${st}</span>
+                      <span class="text-xs text-[var(--muted-foreground)] tabular-nums">${items.length}</span>
+                    </div>
+                    ${items.length === 0 ? `<div class="text-xs text-[var(--muted-foreground)] px-1 py-4 text-center">No donors</div>` : items.map(d => {
+                      const t = computeDonorTotals(d, !!bounds);
+                      const fullT = computeDonorTotals(d, false);
+                      return `
+                        <button data-open-donor="${d.donorId}" class="w-full text-left bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 hover:border-[var(--primary)] transition cursor-pointer space-y-1.5">
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="font-mono text-xs font-semibold text-[var(--link)]">${d.donorId}</span>
+                            ${pill(fullT.tier)}
+                          </div>
+                          <div class="text-xs font-semibold truncate">${getDonorDisplayName(d)}</div>
+                          <div class="text-xs text-[var(--muted-foreground)] truncate">${d.chineseName || d.org} · ${d.country}</div>
+                          <div class="pt-1 border-t border-[var(--border)] flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+                            <span class="tabular-nums font-medium text-[var(--foreground)]">${formatHKD(t.total)}</span>
+                            <span class="truncate ml-2">${shortName(d.accountManager)}</span>
+                          </div>
+                          ${d.optIn !== "Yes" ? `<div class="text-[11px] font-medium text-[var(--error)]">No newsletter consent</div>` : ""}
+                        </button>
+                      `;
+                    }).join("")}
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `;
+          return;
+        }
+        container.innerHTML = `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)]">
+                    <th class="px-3 py-2.5 font-semibold whitespace-nowrap">Client No.</th>
+                    <th class="px-3 py-2.5 font-semibold whitespace-nowrap">Name / Chinese Name</th>
+                    <th class="px-3 py-2.5 font-semibold whitespace-nowrap">Category / Region</th>
+                    <th class="px-3 py-2.5 font-semibold whitespace-nowrap">Language</th>
+                    <th class="px-3 py-2.5 font-semibold whitespace-nowrap">Account Manager</th>
+                    <th class="px-3 py-2.5 font-semibold whitespace-nowrap">AR Ack</th>
+                    <th class="px-3 py-2.5 font-semibold whitespace-nowrap">Comms Consent / Form</th>
+                    <th class="px-3 py-2.5 font-semibold text-right whitespace-nowrap">${bounds ? `${bounds.label} Giving` : "Lifetime Giving"}</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--border)]">
+                  ${rows.map(d => {
+                    const t = computeDonorTotals(d, !!bounds);
+                    const consented = d.optIn === "Yes";
+                    return `
+                      <tr class="hover:bg-[var(--content)]/60 transition">
+                        <td class="px-3 py-2.5">${donorLinkBtn(d.donorId)}</td>
+                        <td class="px-3 py-2.5 whitespace-nowrap">
+                          <div class="font-medium">${getDonorDisplayName(d)}</div>
+                          <div class="text-[11px] text-[var(--muted-foreground)]">${d.chineseName || d.org || d.donorType}</div>
+                        </td>
+                        <td class="px-3 py-2.5 whitespace-nowrap">
+                          <div>${d.donorCategory}</div>
+                          <div class="text-[11px] text-[var(--muted-foreground)]">${d.onshoreOffshore} · ${d.country}</div>
+                        </td>
+                        <td class="px-3 py-2.5 whitespace-nowrap text-[var(--muted-foreground)]">${d.language}</td>
+                        <td class="px-3 py-2.5 whitespace-nowrap">${shortName(d.accountManager)}</td>
+                        <td class="px-3 py-2.5 text-center whitespace-nowrap">
+                          <input type="checkbox" data-toggle-ar="${d.donorId}" ${d.annualReportAck ? "checked" : ""} class="w-4 h-4 accent-[var(--primary)] cursor-pointer" title="Acknowledgement on Annual Report" />
+                        </td>
+                        <td class="px-3 py-2.5 whitespace-nowrap">
+                          <div class="flex items-center gap-2">
+                            <label class="inline-flex items-center gap-1 cursor-pointer">
+                              <input type="checkbox" data-toggle-optin="${d.donorId}" ${consented ? "checked" : ""} class="w-4 h-4 accent-[var(--primary)] cursor-pointer" />
+                              <span class="${consented ? "text-[var(--success)] font-medium" : "text-[var(--muted-foreground)]"}">${consented ? "Yes" : "No"}</span>
+                            </label>
+                            <label class="inline-flex items-center px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--content)] text-[11px] font-medium cursor-pointer">
+                              <input type="file" data-upload-consent="${d.donorId}" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" class="hidden" />
+                              <span>${d.consentFile ? "Replace" : "Upload"}</span>
+                            </label>
+                          </div>
+                          ${d.consentFile ? `<div class="text-[11px] text-[var(--link)] mt-0.5 truncate max-w-[160px]">${d.consentFile.url ? `<a href="${d.consentFile.url}" target="_blank" class="hover:underline">${d.consentFile.name}</a>` : d.consentFile.name}</div>` : ""}
+                        </td>
+                        <td class="px-3 py-2.5 text-right font-semibold tabular-nums whitespace-nowrap">${formatHKD(t.total)}</td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (tab === "rdManagers") {
+        container.innerHTML = `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)]">
+                    <th class="px-3 py-2.5 font-semibold">Staff ID</th>
+                    <th class="px-3 py-2.5 font-semibold">Staff Name</th>
+                    <th class="px-3 py-2.5 font-semibold">Staff Email</th>
+                    <th class="px-3 py-2.5 font-semibold">Access Right (Admin?)</th>
+                    <th class="px-3 py-2.5 font-semibold text-right">Assigned Donors</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--border)]">
+                  ${state.data.rdManagers.map(m => `
+                    <tr class="hover:bg-[var(--content)]/60">
+                      <td class="px-3 py-2.5 font-mono font-semibold">${m.staffId}</td>
+                      <td class="px-3 py-2.5 font-medium">${m.name}</td>
+                      <td class="px-3 py-2.5 text-[var(--muted-foreground)]">${m.email}</td>
+                      <td class="px-3 py-2.5">${pill(m.accessRight)}</td>
+                      <td class="px-3 py-2.5 text-right tabular-nums">${state.data.donors.filter(d => d.accountManager === m.email).length}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (tab === "projects") {
+        const rows = state.data.projects.filter(p => (state.secondaryFilter === "ALL" || p.status === state.secondaryFilter) && matchesSearch(`${p.projNo} ${p.name} ${p.fundingT4} ${p.reportSchedule}`));
+        container.innerHTML = `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)]">
+                    <th class="px-3 py-2.5 font-semibold whitespace-nowrap">Project No. (PBAS)</th>
+                    <th class="px-3 py-2.5 font-semibold whitespace-nowrap">Project Name</th>
+                    <th class="px-3 py-2.5 font-semibold whitespace-nowrap">Funding (T4)</th>
+                    <th class="px-3 py-2.5 font-semibold whitespace-nowrap">Report Schedule / Due</th>
+                    <th class="px-3 py-2.5 font-semibold text-right whitespace-nowrap">Raised / Goal</th>
+                    <th class="px-3 py-2.5 font-semibold whitespace-nowrap">Progress</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--border)]">
+                  ${rows.map(p => {
+                    const raised = computeProjectRaised(p);
+                    const pct = p.goal > 0 ? Math.min(100, Math.round((raised / p.goal) * 100)) : 0;
+                    const diff = daysBetween(TODAY, p.nextReportDue);
+                    const repBadge = p.reportSubmitted ? pill("Submitted") : diff < 0 ? pill("Overdue") : diff <= 31 ? pill("Due in 1 mo") : `<span class="text-[var(--muted-foreground)]">${p.nextReportDue}</span>`;
+                    return `
+                      <tr class="hover:bg-[var(--content)]/60">
+                        <td class="px-3 py-2.5 font-mono font-semibold whitespace-nowrap">${p.projNo}</td>
+                        <td class="px-3 py-2.5">
+                          <div class="font-medium">${p.name}</div>
+                          <div class="text-[11px] text-[var(--muted-foreground)]">${p.startDate} → ${p.endDate}</div>
+                        </td>
+                        <td class="px-3 py-2.5 font-mono whitespace-nowrap">${p.fundingT4}</td>
+                        <td class="px-3 py-2.5 whitespace-nowrap">
+                          <div>${p.reportSchedule}</div>
+                          <div class="mt-0.5">${repBadge}</div>
+                        </td>
+                        <td class="px-3 py-2.5 text-right tabular-nums whitespace-nowrap"><strong>${formatHKD(raised)}</strong> / ${formatHKD(p.goal)}</td>
+                        <td class="px-3 py-2.5">
+                          <div class="flex items-center gap-2">
+                            <div class="w-20 h-2 rounded-full bg-[var(--content)] overflow-hidden border border-[var(--border)]">
+                              <div class="h-full bg-[var(--primary)]" style="width:${pct}%"></div>
+                            </div>
+                            <span class="tabular-nums font-medium">${pct}%</span>
+                          </div>
+                        </td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (tab === "donations") {
+        const rows = state.data.donations.filter(g => (state.secondaryFilter === "ALL" || g.status === state.secondaryFilter) && matchesSelectedYear(g.date) && matchesSearch(`${g.ref} ${g.donorId} ${g.project} ${g.t4} ${g.notes}`));
+        container.innerHTML = `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)]">
+                    <th class="px-3 py-2.5 font-semibold whitespace-nowrap">Ref</th>
+                    <th class="px-3 py-2.5 font-semibold whitespace-nowrap">Client No.</th>
+                    <th class="px-3 py-2.5 font-semibold whitespace-nowrap">Project (PBAS)</th>
+                    <th class="px-3 py-2.5 font-semibold whitespace-nowrap">T4 Code</th>
+                    <th class="px-3 py-2.5 font-semibold text-right whitespace-nowrap">Amount</th>
+                    <th class="px-3 py-2.5 font-semibold whitespace-nowrap">Date</th>
+                    <th class="px-3 py-2.5 font-semibold whitespace-nowrap">Status</th>
+                    <th class="px-3 py-2.5 font-semibold whitespace-nowrap">Action</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--border)]">
+                  ${rows.map(g => `
+                    <tr class="hover:bg-[var(--content)]/60">
+                      <td class="px-3 py-2.5 font-mono font-medium whitespace-nowrap">${g.ref}</td>
+                      <td class="px-3 py-2.5 whitespace-nowrap">${donorLinkBtn(g.donorId, true)}</td>
+                      <td class="px-3 py-2.5 font-mono whitespace-nowrap">${g.project}</td>
+                      <td class="px-3 py-2.5 font-mono whitespace-nowrap">${g.t4}</td>
+                      <td class="px-3 py-2.5 text-right font-semibold tabular-nums whitespace-nowrap">${formatHKD(g.amount)}</td>
+                      <td class="px-3 py-2.5 whitespace-nowrap tabular-nums text-[var(--muted-foreground)]">
+                        ${g.date}${state.yearMode === "fiscal" ? ` <span class="text-[var(--link)] font-mono">(${formatPeriodBadge(g.date)})</span>` : ""}
+                      </td>
+                      <td class="px-3 py-2.5">${pill(g.status)}</td>
+                      <td class="px-3 py-2.5 whitespace-nowrap">
+                        ${g.status === "Pledged" ? `<button data-mark-received="${g.ref}" class="px-2 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium cursor-pointer">Mark Received</button>` : "—"}
+                      </td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (tab === "interactions") {
+        const rows = state.data.interactions.filter(i => (state.secondaryFilter === "ALL" || i.followUpStatus === state.secondaryFilter) && matchesSelectedYear(i.date) && matchesSearch(`${i.title} ${i.donorId} ${i.details}`));
+        container.innerHTML = `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)]">
+                    <th class="px-3 py-2.5 font-semibold">Summary</th>
+                    <th class="px-3 py-2.5 font-semibold">Client No.</th>
+                    <th class="px-3 py-2.5 font-semibold">Channel</th>
+                    <th class="px-3 py-2.5 font-semibold">Date</th>
+                    <th class="px-3 py-2.5 font-semibold">Outcome</th>
+                    <th class="px-3 py-2.5 font-semibold">Next Follow-Up</th>
+                    <th class="px-3 py-2.5 font-semibold">Action</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--border)]">
+                  ${rows.map(i => {
+                    const isOverdue = i.followUpStatus === "Open" && i.nextFollowUp && i.nextFollowUp < TODAY;
+                    return `
+                      <tr class="hover:bg-[var(--content)]/60">
+                        <td class="px-3 py-2.5"><div class="font-medium">${i.title}</div><div class="text-[11px] text-[var(--muted-foreground)]">${i.details}</div></td>
+                        <td class="px-3 py-2.5 whitespace-nowrap">${donorLinkBtn(i.donorId, true)}</td>
+                        <td class="px-3 py-2.5 whitespace-nowrap">${i.channel}</td>
+                        <td class="px-3 py-2.5 whitespace-nowrap tabular-nums text-[var(--muted-foreground)]">${i.date}</td>
+                        <td class="px-3 py-2.5">${pill(i.outcome)}</td>
+                        <td class="px-3 py-2.5 whitespace-nowrap tabular-nums">${isOverdue ? `<span class="text-[var(--error)] font-bold">OVERDUE: ${i.nextFollowUp}</span>` : (i.nextFollowUp || "—")}</td>
+                        <td class="px-3 py-2.5 whitespace-nowrap">${i.followUpStatus === "Open" ? `<button data-complete-followup="${i.id}" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] cursor-pointer hover:bg-[var(--content)]">Mark Done</button>` : pill("Completed")}</td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (tab === "bps") {
+        const rows = state.data.bps.filter(b => (state.secondaryFilter === "ALL" || b.status === state.secondaryFilter || b.outcome === state.secondaryFilter) && matchesSelectedYear(b.date, b.year) && matchesSearch(`${b.id} ${b.donorId} ${b.notes}`));
+        container.innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs"><thead><tr class="border-b border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)]"><th class="px-3 py-2.5">BPS ID</th><th class="px-3 py-2.5">Client No.</th><th class="px-3 py-2.5">Year</th><th class="px-3 py-2.5">Status</th><th class="px-3 py-2.5">Outcome</th><th class="px-3 py-2.5">Next Review</th><th class="px-3 py-2.5">Notes</th></tr></thead><tbody class="divide-y divide-[var(--border)]">${rows.map(b => `<tr class="hover:bg-[var(--content)]/60"><td class="px-3 py-2.5 font-mono font-medium">${b.id}</td><td class="px-3 py-2.5">${donorLinkBtn(b.donorId, true)}</td><td class="px-3 py-2.5 tabular-nums">${formatPeriodBadge(b.date, b.year)}</td><td class="px-3 py-2.5">${pill(b.status)}</td><td class="px-3 py-2.5">${pill(b.outcome)}</td><td class="px-3 py-2.5 tabular-nums text-[var(--muted-foreground)]">${b.nextReview || "—"}</td><td class="px-3 py-2.5 text-[var(--muted-foreground)]">${b.notes}</td></tr>`).join("")}</tbody></table></div></div>`;
+        return;
+      }
+
+      if (tab === "dd") {
+        const rows = state.data.dd.filter(r => (state.secondaryFilter === "ALL" || r.status === state.secondaryFilter) && matchesSelectedYear(r.date, r.year) && matchesSearch(`${r.id} ${r.donorId} ${r.type} ${r.notes}`));
+        container.innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs"><thead><tr class="border-b border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)]"><th class="px-3 py-2.5">DD ID</th><th class="px-3 py-2.5">Client No.</th><th class="px-3 py-2.5">Year</th><th class="px-3 py-2.5">Type</th><th class="px-3 py-2.5">Status</th><th class="px-3 py-2.5">Risk</th><th class="px-3 py-2.5">Notes</th></tr></thead><tbody class="divide-y divide-[var(--border)]">${rows.map(r => `<tr class="hover:bg-[var(--content)]/60"><td class="px-3 py-2.5 font-mono font-medium">${r.id}</td><td class="px-3 py-2.5">${donorLinkBtn(r.donorId, true)}</td><td class="px-3 py-2.5 tabular-nums">${formatPeriodBadge(r.date, r.year)}</td><td class="px-3 py-2.5">${r.type}</td><td class="px-3 py-2.5">${pill(r.status)}</td><td class="px-3 py-2.5">${pill(r.risk)}</td><td class="px-3 py-2.5 text-[var(--muted-foreground)]">${r.notes}</td></tr>`).join("")}</tbody></table></div></div>`;
+        return;
+      }
+
+      if (tab === "consent") {
+        const rows = state.data.consentHistory.filter(c => matchesSelectedYear(c.date, c.year) && matchesSearch(`${c.id} ${c.donorId} ${c.fileName} ${c.notes}`));
+        container.innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs"><thead><tr class="border-b border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)]"><th class="px-3 py-2.5">Consent ID</th><th class="px-3 py-2.5">Client No.</th><th class="px-3 py-2.5">Year</th><th class="px-3 py-2.5">Consented</th><th class="px-3 py-2.5">Signed Date</th><th class="px-3 py-2.5">Signed Form</th><th class="px-3 py-2.5">Notes</th></tr></thead><tbody class="divide-y divide-[var(--border)]">${rows.map(c => `<tr class="hover:bg-[var(--content)]/60"><td class="px-3 py-2.5 font-mono font-medium">${c.id}</td><td class="px-3 py-2.5">${donorLinkBtn(c.donorId, true)}</td><td class="px-3 py-2.5 tabular-nums">${formatPeriodBadge(c.date, c.year)}</td><td class="px-3 py-2.5">${pill(c.consented ? "Yes" : "No")}</td><td class="px-3 py-2.5 tabular-nums text-[var(--muted-foreground)]">${c.date}</td><td class="px-3 py-2.5 text-[var(--link)]">${c.fileName || "—"}</td><td class="px-3 py-2.5 text-[var(--muted-foreground)]">${c.notes}</td></tr>`).join("")}</tbody></table></div></div>`;
+        return;
+      }
+
+      if (tab === "events") {
+        const rows = state.data.events.filter(ev => matchesSelectedYear(ev.date) && matchesSearch(`${ev.eventId} ${ev.name} ${ev.donorId} ${ev.notes}`));
+        container.innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs"><thead><tr class="border-b border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)]"><th class="px-3 py-2.5">Event ID</th><th class="px-3 py-2.5">Event Name</th><th class="px-3 py-2.5">Event Date</th><th class="px-3 py-2.5">Participant (Client No.)</th><th class="px-3 py-2.5 text-right">Donation</th><th class="px-3 py-2.5">Status</th><th class="px-3 py-2.5">Notes</th></tr></thead><tbody class="divide-y divide-[var(--border)]">${rows.map(ev => `<tr class="hover:bg-[var(--content)]/60"><td class="px-3 py-2.5 font-mono font-medium">${ev.eventId}</td><td class="px-3 py-2.5 font-medium">${ev.name}</td><td class="px-3 py-2.5 tabular-nums text-[var(--muted-foreground)]">${ev.date}</td><td class="px-3 py-2.5">${donorLinkBtn(ev.donorId, true)}</td><td class="px-3 py-2.5 text-right font-semibold tabular-nums">${formatHKD(ev.donation)}</td><td class="px-3 py-2.5">${pill(ev.status)}</td><td class="px-3 py-2.5 text-[var(--muted-foreground)]">${ev.notes}</td></tr>`).join("")}</tbody></table></div></div>`;
+        return;
+      }
+
+      if (tab === "receipts") {
+        const rows = state.data.receipts.filter(r => matchesSelectedYear(r.receiptDate) && matchesSearch(`${r.receiptNo} ${r.donorId} ${r.donationRef} ${r.notes}`));
+        container.innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs"><thead><tr class="border-b border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)]"><th class="px-3 py-2.5">Donation Receipt No.</th><th class="px-3 py-2.5">Receipt Date</th><th class="px-3 py-2.5">Client No.</th><th class="px-3 py-2.5">Donation Ref</th><th class="px-3 py-2.5 text-right">Amount</th><th class="px-3 py-2.5">Receipt Sent Date</th><th class="px-3 py-2.5">Notes</th></tr></thead><tbody class="divide-y divide-[var(--border)]">${rows.map(r => `<tr class="hover:bg-[var(--content)]/60"><td class="px-3 py-2.5 font-mono font-semibold">${r.receiptNo}</td><td class="px-3 py-2.5 tabular-nums">${r.receiptDate}</td><td class="px-3 py-2.5">${donorLinkBtn(r.donorId, true)}</td><td class="px-3 py-2.5 font-mono">${r.donationRef}</td><td class="px-3 py-2.5 text-right font-semibold tabular-nums">${formatHKD(r.amount)}</td><td class="px-3 py-2.5 tabular-nums text-[var(--success)]">${r.sentDate || "Pending"}</td><td class="px-3 py-2.5 text-[var(--muted-foreground)]">${r.notes}</td></tr>`).join("")}</tbody></table></div></div>`;
+        return;
+      }
+
+      if (tab === "newsletters") {
+        const rows = state.data.newsletters.filter(n => matchesSelectedYear(n.sentDate) && matchesSearch(`${n.id} ${n.subject} ${n.notes} ${n.recipients.join(" ")}`));
+        container.innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs"><thead><tr class="border-b border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)]"><th class="px-3 py-2.5">Newsletter ID (Auto)</th><th class="px-3 py-2.5">Subject</th><th class="px-3 py-2.5">Sent Date</th><th class="px-3 py-2.5">Email List (Recipients)</th><th class="px-3 py-2.5">Notes</th></tr></thead><tbody class="divide-y divide-[var(--border)]">${rows.map(n => `<tr class="hover:bg-[var(--content)]/60"><td class="px-3 py-2.5 font-mono font-semibold">${n.id}</td><td class="px-3 py-2.5 font-medium">${n.subject}</td><td class="px-3 py-2.5 tabular-nums text-[var(--muted-foreground)]">${n.sentDate}</td><td class="px-3 py-2.5">${n.recipients.map(id => donorLinkBtn(id)).join(", ")}</td><td class="px-3 py-2.5 text-[var(--muted-foreground)]">${n.notes}</td></tr>`).join("")}</tbody></table></div></div>`;
+      }
+    }
+
+    function renderDrawer() {
+      const backdrop = document.getElementById("drawerBackdrop");
+      if (!state.drawerDonorId) { backdrop.classList.add("hidden"); return; }
+      const d = getDonorById(state.drawerDonorId);
+      if (!d) return;
+      backdrop.classList.remove("hidden");
+
+      const t = computeDonorTotals(d);
+      const dGifts = state.data.donations.filter(g => g.donorId === d.donorId);
+      const dInts = state.data.interactions.filter(i => i.donorId === d.donorId);
+      const dBps = state.data.bps.filter(b => b.donorId === d.donorId).sort((a, b) => b.year - a.year);
+      const dDd = state.data.dd.filter(r => r.donorId === d.donorId).sort((a, b) => b.year - a.year);
+      const dIc = state.data.consentHistory.filter(c => c.donorId === d.donorId).sort((a, b) => b.year - a.year);
+      const dEv = state.data.events.filter(ev => ev.donorId === d.donorId);
+      const dRc = state.data.receipts.filter(r => r.donorId === d.donorId);
+      const dNl = state.data.newsletters.filter(n => n.recipients.includes(d.donorId));
+
+      document.getElementById("drawerDonorId").textContent = d.donorId;
+      document.getElementById("drawerDonorTitle").textContent = getDonorDisplayName(d);
+      document.getElementById("drawerChineseName").textContent = d.chineseName || "";
+      document.getElementById("drawerSubtitle").innerHTML = `${d.donorCategory} · ${d.onshoreOffshore} (${d.country}) · Account Mgr: <strong>${shortName(d.accountManager)}</strong> · Lifetime: <strong class="tabular-nums">${formatHKD(t.total)}</strong>`;
+
+      const dtabs = [
+        { id: "overview", label: "Overview" },
+        { id: "donations", label: `Donations (${dGifts.length})` },
+        { id: "interactions", label: `Calls (${dInts.length})` },
+        { id: "bps", label: `BPS (${dBps.length})` },
+        { id: "dd", label: `DD (${dDd.length})` },
+        { id: "consent", label: `Consent (${dIc.length})` },
+        { id: "events", label: `Events (${dEv.length})` },
+        { id: "receipts", label: `Receipts (${dRc.length})` },
+        { id: "newsletters", label: `Newsletters (${dNl.length})` }
+      ];
+      document.getElementById("drawerTabs").innerHTML = dtabs.map(tb => `
+        <button data-drawer-tab="${tb.id}" class="px-2 py-2 text-xs font-medium border-b-2 cursor-pointer shrink-0 ${state.drawerTab === tb.id ? "border-[var(--primary)] text-[var(--link)]" : "border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]"}">${tb.label}</button>
+      `).join("");
+
+      const body = document.getElementById("drawerBody");
+      if (state.drawerTab === "overview") {
+        body.innerHTML = `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+              <label class="flex items-start gap-3 cursor-pointer flex-1 min-w-0">
+                <input type="checkbox" data-toggle-optin="${d.donorId}" ${d.optIn === "Yes" ? "checked" : ""} class="w-4 h-4 mt-0.5 accent-[var(--primary)] cursor-pointer shrink-0" />
+                <div class="min-w-0 text-xs">
+                  <div class="font-semibold flex items-center gap-2 flex-wrap">
+                    <span>Consented to newsletters &amp; messages</span>
+                    ${pill(d.optIn === "Yes" ? "Yes" : "No")}
+                  </div>
+                  <div class="text-[var(--muted-foreground)] mt-0.5">Latest status synced from annual <strong>Informed Consent</strong> table.</div>
+                </div>
+              </label>
+              <label class="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium hover:opacity-90 cursor-pointer shrink-0">
+                <input type="file" data-upload-consent="${d.donorId}" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" class="hidden" />
+                <span>${d.consentFile ? "Replace Form" : "Upload Consent Form"}</span>
+              </label>
+            </div>
+            <div class="pt-2.5 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+              ${d.consentFile ? `
+                <div class="flex items-center gap-2 flex-wrap min-w-0">
+                  <span class="px-1.5 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] font-mono text-[11px] uppercase">${d.consentFile.name.split(".").pop()}</span>
+                  <span class="font-medium truncate">${d.consentFile.name}</span>
+                  <span class="text-[var(--muted-foreground)]">${d.consentFile.size}</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  ${d.consentFile.url ? `<a href="${d.consentFile.url}" target="_blank" class="px-2 py-1 rounded border border-[var(--border)] text-[var(--link)]">Preview</a>` : `<span class="text-[var(--muted-foreground)]">Sample file</span>`}
+                  <button type="button" data-remove-consent="${d.donorId}" class="px-2 py-1 rounded border border-[var(--border)] text-[var(--error)] cursor-pointer">Remove</button>
+                </div>
+              ` : `<span class="text-[var(--muted-foreground)]">No form uploaded. Accepted: <strong>PDF, JPG, PNG</strong>.</span>`}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5">
+              <div class="font-semibold text-sm mb-1">Personal Information</div>
+              <div><span class="text-[var(--muted-foreground)]">Prefix:</span> ${d.prefix}</div>
+              <div><span class="text-[var(--muted-foreground)]">First / Last Name:</span> ${d.firstName || "—"} ${d.lastName || ""}</div>
+              <div><span class="text-[var(--muted-foreground)]">Chinese Name:</span> ${d.chineseName || "—"}</div>
+              <div><span class="text-[var(--muted-foreground)]">Position:</span> ${d.jobTitle || "—"}</div>
+              <div><span class="text-[var(--muted-foreground)]">Organization:</span> ${d.org || "—"}</div>
+              <div><span class="text-[var(--muted-foreground)]">Language:</span> ${d.language}</div>
+              <div><span class="text-[var(--muted-foreground)]">Donor Type / Category:</span> ${d.donorType} · ${d.donorCategory}</div>
+              <div><span class="text-[var(--muted-foreground)]">Referral:</span> ${d.referral || "—"}</div>
+            </div>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5">
+              <div class="font-semibold text-sm mb-1">Contact Information</div>
+              <div><span class="text-[var(--muted-foreground)]">Onshore / Offshore:</span> ${d.onshoreOffshore} (${d.country})</div>
+              <div><span class="text-[var(--muted-foreground)]">Email:</span> ${d.email}</div>
+              <div><span class="text-[var(--muted-foreground)]">Mobile Phone:</span> ${d.mobilePhone || "—"}</div>
+              <div><span class="text-[var(--muted-foreground)]">Office Number:</span> ${d.officeNumber || "—"}</div>
+              <div><span class="text-[var(--muted-foreground)]">WhatsApp:</span> ${d.whatsapp || "—"}</div>
+              <div><span class="text-[var(--muted-foreground)]">WeChat:</span> ${d.wechat || "—"}</div>
+              <div><span class="text-[var(--muted-foreground)]">Mailing Address:</span> ${d.mailingAddress || "—"}</div>
+            </div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2 text-xs">
+            <div class="font-semibold text-sm">Interests, Requirements &amp; Governance</div>
+            <div><span class="text-[var(--muted-foreground)]">Donor Interest (project / sector / hardware vs software):</span> ${d.interests.map(x => pill(x)).join(" ")}</div>
+            <div><span class="text-[var(--muted-foreground)]">Donor Requirement:</span> ${d.requirements.map(x => pill(x)).join(" ")}</div>
+            <label class="inline-flex items-center gap-2 pt-1 cursor-pointer">
+              <input type="checkbox" data-toggle-ar="${d.donorId}" ${d.annualReportAck ? "checked" : ""} class="w-4 h-4 accent-[var(--primary)] cursor-pointer" />
+              <span class="font-medium">Acknowledgement on Annual Report (Yes/No)</span>
+            </label>
+            <div class="pt-1 border-t border-[var(--border)]"><span class="text-[var(--muted-foreground)]">Notes:</span> ${d.notes}</div>
+          </div>
+        `;
+      } else if (state.drawerTab === "donations") {
+        body.innerHTML = dGifts.map(g => `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 text-xs space-y-1"><div class="flex justify-between"><span class="font-mono font-semibold">${g.ref}</span>${pill(g.status)}</div><div class="flex justify-between"><span>${g.project} · <span class="font-mono">${g.t4}</span></span><strong>${formatHKD(g.amount)}</strong></div><div class="text-[var(--muted-foreground)]">${g.date} · ${g.notes}</div></div>`).join("") || `<div class="text-xs text-[var(--muted-foreground)]">No donations yet.</div>`;
+      } else if (state.drawerTab === "interactions") {
+        body.innerHTML = dInts.map(i => `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 text-xs space-y-1"><div class="flex justify-between"><strong>${i.title}</strong>${pill(i.outcome)}</div><div class="text-[var(--muted-foreground)]">${i.channel} · ${i.date}</div><div>${i.details}</div></div>`).join("") || `<div class="text-xs text-[var(--muted-foreground)]">No meetings/calls logged.</div>`;
+      } else if (state.drawerTab === "bps") {
+        body.innerHTML = dBps.map(b => `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 text-xs space-y-1"><div class="flex justify-between"><span class="font-mono font-semibold">${b.id} (${b.year})</span><div>${pill(b.status)} ${pill(b.outcome)}</div></div><div class="text-[var(--muted-foreground)]">${b.notes}</div></div>`).join("") || `<div class="text-xs text-[var(--muted-foreground)]">No BPS history.</div>`;
+      } else if (state.drawerTab === "dd") {
+        body.innerHTML = dDd.map(r => `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 text-xs space-y-1"><div class="flex justify-between"><span class="font-mono font-semibold">${r.id} (${r.year})</span><div>${pill(r.status)} ${pill(r.risk)}</div></div><div class="text-[var(--muted-foreground)]">${r.type} · ${r.notes}</div></div>`).join("") || `<div class="text-xs text-[var(--muted-foreground)]">No DD history.</div>`;
+      } else if (state.drawerTab === "consent") {
+        body.innerHTML = dIc.map(c => `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 text-xs space-y-1"><div class="flex justify-between"><span class="font-mono font-semibold">${c.id} (${c.year})</span>${pill(c.consented ? "Yes" : "No")}</div><div class="text-[var(--muted-foreground)]">${c.date} · ${c.fileName || "No file"} · ${c.notes}</div></div>`).join("") || `<div class="text-xs text-[var(--muted-foreground)]">No annual consent records.</div>`;
+      } else if (state.drawerTab === "events") {
+        body.innerHTML = dEv.map(ev => `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 text-xs space-y-1"><div class="flex justify-between"><strong>${ev.name} (${ev.eventId})</strong>${pill(ev.status)}</div><div class="text-[var(--muted-foreground)]">${ev.date} · Donation: <strong>${formatHKD(ev.donation)}</strong></div></div>`).join("") || `<div class="text-xs text-[var(--muted-foreground)]">No event attendance records.</div>`;
+      } else if (state.drawerTab === "receipts") {
+        body.innerHTML = dRc.map(r => `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 text-xs space-y-1"><div class="flex justify-between"><span class="font-mono font-semibold">${r.receiptNo}</span><strong>${formatHKD(r.amount)}</strong></div><div class="text-[var(--muted-foreground)]">Issued: ${r.receiptDate} · Sent: ${r.sentDate || "Pending"} · Ref: ${r.donationRef}</div></div>`).join("") || `<div class="text-xs text-[var(--muted-foreground)]">No Donation Receipts issued.</div>`;
+      } else if (state.drawerTab === "newsletters") {
+        body.innerHTML = dNl.map(n => `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 text-xs space-y-1"><div class="flex justify-between"><span class="font-mono font-semibold">${n.id}</span><span class="text-[var(--muted-foreground)]">${n.sentDate}</span></div><div class="font-medium">${n.subject}</div></div>`).join("") || `<div class="text-xs text-[var(--muted-foreground)]">No newsletters sent to this donor.</div>`;
+      }
+    }
+
+    function renderDynamicForm() {
+      const list = document.getElementById("newRecordList").value;
+      const box = document.getElementById("dynamicFormFields");
+      if (list === "interactions") {
+        box.innerHTML = `<div><label class="block text-[var(--muted-foreground)] mb-1">Summary</label><input name="title" required placeholder="e.g., Q1 Catch-up Call" class="w-full px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]" /></div><div class="grid grid-cols-2 gap-2"><div><label class="block text-[var(--muted-foreground)] mb-1">Channel</label><select name="channel" class="w-full px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]"><option>Phone Call</option><option>Email</option><option>Meeting (In-Person)</option><option>WhatsApp</option><option>WeChat</option></select></div><div><label class="block text-[var(--muted-foreground)] mb-1">Next Follow-Up</label><input name="nextFollowUp" type="date" value="2027-01-10" class="w-full px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]" /></div></div><div><label class="block text-[var(--muted-foreground)] mb-1">Notes</label><textarea name="details" rows="2" class="w-full px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]"></textarea></div>`;
+      } else if (list === "donations") {
+        box.innerHTML = `<div><label class="block text-[var(--muted-foreground)] mb-1">Project (PBAS)</label><select name="project" class="w-full px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">${state.data.projects.map(p => `<option value="${p.projNo}">${p.projNo} — ${p.name}</option>`).join("")}</select></div><div class="grid grid-cols-2 gap-2"><div><label class="block text-[var(--muted-foreground)] mb-1">Amount (HK$)</label><input name="amount" type="number" min="1" required value="5000" class="w-full px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]" /></div><div><label class="block text-[var(--muted-foreground)] mb-1">Status</label><select name="status" class="w-full px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]"><option>Received</option><option>Pledged</option></select></div></div>`;
+      } else if (list === "bps") {
+        box.innerHTML = `<div class="grid grid-cols-2 gap-2"><div><label class="block text-[var(--muted-foreground)] mb-1">Year</label><input name="year" type="number" value="2027" class="w-full px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]" /></div><div><label class="block text-[var(--muted-foreground)] mb-1">Status</label><select name="status" class="w-full px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]"><option>Completed</option><option>In Progress</option></select></div></div><div><label class="block text-[var(--muted-foreground)] mb-1">Notes</label><input name="notes" class="w-full px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]" /></div>`;
+      } else if (list === "dd") {
+        box.innerHTML = `<div class="grid grid-cols-2 gap-2"><div><label class="block text-[var(--muted-foreground)] mb-1">Year</label><input name="year" type="number" value="2027" class="w-full px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]" /></div><div><label class="block text-[var(--muted-foreground)] mb-1">Risk</label><select name="risk" class="w-full px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]"><option>Low</option><option>Medium</option><option>High</option></select></div></div><div><label class="block text-[var(--muted-foreground)] mb-1">Status</label><select name="status" class="w-full px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]"><option>Cleared</option><option>In Progress</option><option>Flagged</option></select></div>`;
+      } else if (list === "consent") {
+        box.innerHTML = `<div class="grid grid-cols-2 gap-2"><div><label class="block text-[var(--muted-foreground)] mb-1">Year</label><input name="year" type="number" value="2027" class="w-full px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]" /></div><div><label class="block text-[var(--muted-foreground)] mb-1">Consented</label><select name="consented" class="w-full px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]"><option value="Yes">Yes</option><option value="No">No</option></select></div></div><div><label class="block text-[var(--muted-foreground)] mb-1">Notes</label><input name="notes" class="w-full px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]" /></div>`;
+      } else if (list === "events") {
+        box.innerHTML = `<div><label class="block text-[var(--muted-foreground)] mb-1">Event Name</label><input name="name" required value="2027 Spring Gala" class="w-full px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]" /></div><div class="grid grid-cols-2 gap-2"><div><label class="block text-[var(--muted-foreground)] mb-1">Event Date</label><input name="date" type="date" value="2027-03-18" class="w-full px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]" /></div><div><label class="block text-[var(--muted-foreground)] mb-1">Donation (HK$)</label><input name="donation" type="number" value="0" class="w-full px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]" /></div></div>`;
+      } else if (list === "receipts") {
+        box.innerHTML = `<div class="grid grid-cols-2 gap-2"><div><label class="block text-[var(--muted-foreground)] mb-1">Donation Receipt #</label><input name="receiptNo" required value="FIN-2026-0005" class="w-full px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]" /></div><div><label class="block text-[var(--muted-foreground)] mb-1">Amount (HK$)</label><input name="amount" type="number" value="30000" class="w-full px-2 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]" /></div></div><div><label class="block text-[var(--muted-foreground)] mb-1">Donation Ref</label><input name="donationRef" value="DON-2026-0005" class="w-full px-3 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)]" /></div>`;
+      }
+    }
+
+    function renderAll() {
+      renderAlerts();
+      renderKPIs();
+      renderTabs();
+      renderControls();
+      renderMain();
+      renderDrawer();
+    }
+
+    // Delegated click handler
+    const searchInputEl = document.getElementById("searchInput");
+    const searchDropdownEl = document.getElementById("searchDropdown");
+    const searchWrapperEl = document.getElementById("searchWrapper");
+
+    document.addEventListener("click", (e) => {
+      const pickBtn = e.target.closest("[data-pick-donor]");
+      if (pickBtn) { state.drawerDonorId = pickBtn.dataset.pickDonor; state.drawerTab = "overview"; searchDropdownEl.classList.add("hidden"); renderDrawer(); return; }
+      if (!searchWrapperEl.contains(e.target)) searchDropdownEl.classList.add("hidden");
+
+      const tabBtn = e.target.closest("[data-tab]");
+      if (tabBtn) { state.activeTab = tabBtn.dataset.tab; state.secondaryFilter = "ALL"; renderAll(); return; }
+
+      const dviewBtn = e.target.closest("[data-dview]");
+      if (dviewBtn) { state.donorView = dviewBtn.dataset.dview; renderAll(); return; }
+
+      const ymodeBtn = e.target.closest("[data-ymode]");
+      if (ymodeBtn) { state.yearMode = ymodeBtn.dataset.ymode; renderAll(); return; }
+
+      const openDonorBtn = e.target.closest("[data-open-donor]");
+      if (openDonorBtn) { state.drawerDonorId = openDonorBtn.dataset.openDonor; state.drawerTab = "overview"; renderDrawer(); return; }
+
+      const dTabBtn = e.target.closest("[data-drawer-tab]");
+      if (dTabBtn) { state.drawerTab = dTabBtn.dataset.drawerTab; renderDrawer(); return; }
+
+      const markRecBtn = e.target.closest("[data-mark-received]");
+      if (markRecBtn) {
+        const g = state.data.donations.find(x => x.ref === markRecBtn.dataset.markReceived);
+        if (g) { g.status = "Received"; g.ref = `DON-2026-000${state.data.donations.length}`; showToast("Flow 1 Simulated", `${g.ref} marked Received. Rollups updated.`); renderAll(); }
+        return;
+      }
+
+      const doneBtn = e.target.closest("[data-complete-followup]");
+      if (doneBtn) {
+        const item = state.data.interactions.find(x => x.id === Number(doneBtn.dataset.completeFollowup));
+        if (item) { item.followUpStatus = "Completed"; showToast("Follow-Up Done", `"${item.title}" completed.`); renderAll(); }
+        return;
+      }
+
+      const removeConsentBtn = e.target.closest("[data-remove-consent]");
+      if (removeConsentBtn) {
+        const d = getDonorById(removeConsentBtn.dataset.removeConsent);
+        if (d && d.consentFile) { if (d.consentFile.url) URL.revokeObjectURL(d.consentFile.url); d.consentFile = null; showToast("Consent Form Removed", `Removed from ${d.donorId}.`); renderAll(); }
+        return;
+      }
+
+      const exportBtn = e.target.closest("[data-export]");
+      if (exportBtn) {
+        const type = exportBtn.dataset.export;
+        if (type === "donor-word") exportDonorWord(document.getElementById("exportWordDonor").value);
+        else if (type === "donations-fy") {
+          const rows = state.data.donations.map(g => [g.ref, g.donorId, g.project, g.t4, g.date, `FY${getFiscalYear(g.date)}`, g.amount, g.status]);
+          downloadFile("Donations_By_FY.csv", toCSV(["Ref", "ClientNo", "ProjectPBAS", "T4", "Date", "FiscalYear", "AmountHKD", "Status"], rows), "text/csv;charset=utf-8");
+          showToast("Excel/CSV Exported", "Downloaded Donations_By_FY.csv");
+        } else if (type === "donors-filtered") {
+          const rows = getFilteredDonors().map(d => [d.donorId, d.prefix, d.firstName, d.lastName, d.chineseName, d.onshoreOffshore, d.country, d.language, d.donorCategory, shortName(d.accountManager), d.referral, d.annualReportAck ? "Yes" : "No", d.optIn, d.email]);
+          downloadFile("Donor_List_Filtered.csv", toCSV(["ClientNo", "Prefix", "FirstName", "LastName", "ChineseName", "OnshoreOffshore", "Country", "Language", "Category", "RDMgr", "Referral", "AnnualReportAck", "Consent", "Email"], rows), "text/csv;charset=utf-8");
+          showToast("Excel/CSV Exported", "Downloaded Donor_List_Filtered.csv");
+        } else if (type === "project-funding") {
+          const rows = state.data.donations.map(g => { const p = getProjectByNo(g.project); return [g.project, p ? p.name : "", g.t4, g.donorId, g.date, g.amount, g.status]; });
+          downloadFile("Project_Funding_Source.csv", toCSV(["ProjectPBAS", "ProjectName", "T4", "ClientNo", "Date", "AmountHKD", "Status"], rows), "text/csv;charset=utf-8");
+          showToast("Excel/CSV Exported", "Downloaded Project_Funding_Source.csv");
+        } else if (type === "report-submission") {
+          const rows = state.data.projects.filter(p => !p.reportSubmitted && daysBetween(TODAY, p.nextReportDue) <= 183).map(p => [p.projNo, p.name, p.reportSchedule, p.nextReportDue, daysBetween(TODAY, p.nextReportDue) < 0 ? "OVERDUE" : "Due in 6 mo"]);
+          downloadFile("Report_Submission_Next6Months.csv", toCSV(["ProjectPBAS", "ProjectName", "ReportSchedule", "NextReportDue", "AlertStatus"], rows), "text/csv;charset=utf-8");
+          showToast("Excel/CSV Exported", "Downloaded Report_Submission_Next6Months.csv");
+        } else if (type === "event-donations") {
+          const rows = state.data.events.map(e => [e.eventId, e.name, e.date, e.donorId, getDonorDisplayName(getDonorById(e.donorId)), e.donation, e.status]);
+          downloadFile("Event_Donation_List.csv", toCSV(["EventID", "EventName", "EventDate", "ClientNo", "Participant", "DonationHKD", "Status"], rows), "text/csv;charset=utf-8");
+          showToast("Excel/CSV Exported", "Downloaded Event_Donation_List.csv");
+        }
+      }
+    });
+
+    document.addEventListener("change", (e) => {
+      const df = e.target.closest("[data-dfilter]");
+      if (df) { state.donorFilters[df.dataset.dfilter] = df.value; renderAll(); return; }
+
+      const optCb = e.target.closest("[data-toggle-optin]");
+      if (optCb) {
+        const d = getDonorById(optCb.dataset.toggleOptin);
+        if (d) { d.optIn = optCb.checked ? "Yes" : "No"; showToast("Comms Consent Updated", `${d.donorId}: ${d.optIn}`); renderAll(); }
+        return;
+      }
+
+      const arCb = e.target.closest("[data-toggle-ar]");
+      if (arCb) {
+        const d = getDonorById(arCb.dataset.toggleAr);
+        if (d) { d.annualReportAck = arCb.checked; showToast("Annual Report Ack Updated", `${d.donorId}: ${d.annualReportAck ? "Yes" : "No"}`); renderAll(); }
+        return;
+      }
+
+      const uploadInput = e.target.closest("[data-upload-consent]");
+      if (uploadInput && uploadInput.files && uploadInput.files[0]) {
+        const d = getDonorById(uploadInput.dataset.uploadConsent);
+        const file = uploadInput.files[0];
+        const ext = (file.name.split(".").pop() || "").toLowerCase();
+        if (!["pdf", "jpg", "jpeg", "png"].includes(ext) && !["application/pdf", "image/jpeg", "image/png"].includes(file.type)) {
+          showToast("Unsupported File Type", "Please upload PDF, JPG, or PNG."); uploadInput.value = ""; return;
+        }
+        if (d) {
+          if (d.consentFile && d.consentFile.url) URL.revokeObjectURL(d.consentFile.url);
+          const size = file.size >= 1048576 ? `${(file.size / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(file.size / 1024))} KB`;
+          d.consentFile = { name: file.name, type: file.type, size, uploadedAt: TODAY, url: URL.createObjectURL(file) };
+          d.optIn = "Yes";
+          state.data.consentHistory.unshift({ id: `IC-2026-${d.donorId}-${state.data.consentHistory.length + 1}`, donorId: d.donorId, year: 2026, consented: true, date: TODAY, fileName: file.name, notes: "Uploaded from UI." });
+          showToast("Consent Form Uploaded", `Saved "${file.name}" & logged in Informed Consent history.`);
+          renderAll();
+        }
+        uploadInput.value = "";
+      }
+    });
+
+    searchInputEl.addEventListener("input", (e) => { state.search = e.target.value; renderMain(); renderSearchSuggestions(); });
+    searchInputEl.addEventListener("focus", () => { if ((state.search || "").trim()) renderSearchSuggestions(); });
+    searchInputEl.addEventListener("keydown", (e) => { if (e.key === "Escape") searchDropdownEl.classList.add("hidden"); });
+    document.getElementById("btnClearSearch").addEventListener("click", () => { state.search = ""; searchInputEl.value = ""; renderMain(); renderSearchSuggestions(); searchInputEl.focus(); });
+    document.getElementById("secondaryFilter").addEventListener("change", (e) => { state.secondaryFilter = e.target.value; renderMain(); });
+    document.getElementById("yearFilter").addEventListener("change", (e) => { state.yearFilter = e.target.value; renderAll(); });
+
+    document.getElementById("btnCloseDrawer").addEventListener("click", () => { state.drawerDonorId = null; renderDrawer(); });
+    document.getElementById("btnExportWordProfile").addEventListener("click", () => { if (state.drawerDonorId) exportDonorWord(state.drawerDonorId); });
+    document.getElementById("drawerBackdrop").addEventListener("click", (e) => { if (e.target.id === "drawerBackdrop") { state.drawerDonorId = null; renderDrawer(); } });
+    document.getElementById("toastClose").addEventListener("click", () => document.getElementById("toast").classList.add("hidden"));
+
+    const exportModal = document.getElementById("exportModalBackdrop");
+    document.getElementById("btnOpenExports").addEventListener("click", () => {
+      document.getElementById("exportWordDonor").innerHTML = state.data.donors.map(d => `<option value="${d.donorId}">${d.donorId} — ${getDonorDisplayName(d)}</option>`).join("");
+      exportModal.classList.remove("hidden");
+    });
+    document.getElementById("btnCloseExportModal").addEventListener("click", () => exportModal.classList.add("hidden"));
+
+    document.getElementById("btnResetDemo").addEventListener("click", () => {
+      state.data = createInitialData();
+      state.search = ""; state.secondaryFilter = "ALL"; state.yearMode = "calendar"; state.yearFilter = "ALL";
+      state.donorFilters = { onshore: "ALL", country: "ALL", language: "ALL", category: "ALL", rdMgr: "ALL" };
+      searchInputEl.value = "";
+      renderAll();
+      showToast("Demo Reset", "All 11 SharePoint lists restored.");
+    });
+
+    const addModal = document.getElementById("addModalBackdrop");
+    document.getElementById("btnAddRecord").addEventListener("click", () => {
+      document.getElementById("newRecordDonor").innerHTML = state.data.donors.map(d => `<option value="${d.donorId}">${d.donorId} — ${getDonorDisplayName(d)}</option>`).join("");
+      renderDynamicForm();
+      addModal.classList.remove("hidden");
+    });
+    document.getElementById("newRecordList").addEventListener("change", renderDynamicForm);
+    document.getElementById("btnCloseAddModal").addEventListener("click", () => addModal.classList.add("hidden"));
+    document.getElementById("btnCancelAddModal").addEventListener("click", () => addModal.classList.add("hidden"));
+    document.getElementById("addRecordForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const list = document.getElementById("newRecordList").value;
+      const donorId = document.getElementById("newRecordDonor").value;
+      const donor = getDonorById(donorId);
+      if (list === "interactions") {
+        state.data.interactions.unshift({ id: Date.now(), title: fd.get("title"), donorId, project: "260001", channel: fd.get("channel"), direction: "Outbound", date: `${TODAY} 10:00`, outcome: "Follow-Up Needed", details: fd.get("details") || "", nextFollowUp: fd.get("nextFollowUp") || "", followUpStatus: "Open", staff: donor.accountManager });
+        state.activeTab = "interactions";
+      } else if (list === "donations") {
+        const proj = getProjectByNo(fd.get("project"));
+        state.data.donations.unshift({ ref: `DON-2026-00${state.data.donations.length + 10}`, donorId, project: proj.projNo, t4: proj.fundingT4, giftType: fd.get("status") === "Pledged" ? "Pledge" : "One-Time", amount: Number(fd.get("amount")), date: TODAY, method: "Bank Transfer", status: fd.get("status"), restriction: "Unrestricted", notes: "" });
+        state.activeTab = "donations";
+      } else if (list === "bps") {
+        const yr = Number(fd.get("year"));
+        state.data.bps.unshift({ id: `BPS-${yr}-${donorId}`, donorId, year: yr, date: TODAY, status: fd.get("status"), reviewer: donor.accountManager, outcome: "Pass", nextReview: `${yr + 1}-03-15`, notes: fd.get("notes") || "" });
+        donor.bpsLatest = `${fd.get("status")} (${yr})`; state.activeTab = "bps";
+      } else if (list === "dd") {
+        const yr = Number(fd.get("year"));
+        state.data.dd.unshift({ id: `DD-${yr}-${donorId}`, donorId, year: yr, type: "Annual Renewal", date: TODAY, status: fd.get("status"), risk: fd.get("risk"), reviewer: donor.accountManager, nextReview: `${yr + 1}-03-15`, notes: "" });
+        donor.ddLatest = `${fd.get("status")} (${yr})`; state.activeTab = "dd";
+      } else if (list === "consent") {
+        const yr = Number(fd.get("year"));
+        const cYes = fd.get("consented") === "Yes";
+        state.data.consentHistory.unshift({ id: `IC-${yr}-${donorId}`, donorId, year: yr, consented: cYes, date: TODAY, fileName: "", notes: fd.get("notes") || "" });
+        donor.optIn = cYes ? "Yes" : "No"; state.activeTab = "consent";
+      } else if (list === "events") {
+        state.data.events.unshift({ eventId: `EVT-2027-0${state.data.events.length}`, name: fd.get("name"), date: fd.get("date"), donorId, donation: Number(fd.get("donation")), status: "Registered", notes: "" });
+        state.activeTab = "events";
+      } else if (list === "receipts") {
+        state.data.receipts.unshift({ receiptNo: fd.get("receiptNo"), receiptDate: TODAY, donorId, donationRef: fd.get("donationRef"), amount: Number(fd.get("amount")), sentDate: TODAY, notes: "Issued via demo." });
+        state.activeTab = "receipts";
+      }
+      addModal.classList.add("hidden");
+      showToast("Record Added", `Saved to ${list} list linked to ${donorId}.`);
+      renderAll();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
