@@ -66,7 +66,7 @@ erDiagram
 | `Position` | Position / Job Title | Single line of text | Optional | No |
 | `Language` | Language | Choice | `English`, `Traditional Chinese`, `Simplified Chinese`, `Bilingual` | Yes |
 | `DonorType` | Donor Type | Choice | `Individual`, `Corporate`, `Foundation`, `Government`, `Other` | Yes |
-| `DonorCategory` | Donor Category | Choice | `Major Donor`, `Corporate Partner`, `Foundation`, `Community`, `Individual`, `Other` | Yes |
+| `DonorCategory` | Donor Category | Choice | `Major / HNW Individual Donors`, `Private Foundation`, `Corporate & Corporate Foundation`, `Government`, `Individual`, `Other` | Yes |
 | `Referral` | Referral | Single line of text | Name or source of who referred the donor | Yes |
 | `OnshoreOffshore` | Onshore / Offshore | Calculated (Text) | `=IF([Country]="Chinese Mainland","Onshore","Offshore")` — **Chinese Mainland** = `Onshore`, all others = `Offshore` | Yes |
 | `Country` | Country / Region | Single line of text | e.g., `Chinese Mainland`, `Hong Kong`, `Singapore`, `UK`, `USA` | Yes |

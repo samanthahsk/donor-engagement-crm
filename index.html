@@ -255,7 +255,7 @@
         donors: [
           {
             donorId: "D-0001", prefix: "Ms.", firstName: "Mei Ling", lastName: "Chan", chineseName: "陳美玲",
-            gender: "Female", donorType: "Individual", donorCategory: "Major Donor",
+            gender: "Female", donorType: "Individual", donorCategory: "Major / HNW Individual Donors",
             language: "Bilingual", onshoreOffshore: "Offshore", country: "Hong Kong",
             mailingAddress: "Suite 1802, Harbour Centre, Wan Chai, HK",
             whatsapp: "+852 9000 0001", wechat: "meiling_c", mobilePhone: "+852 9000 0001", officeNumber: "+852 2800 0001",
@@ -288,7 +288,7 @@
           },
           {
             donorId: "D-0003", prefix: "N/A", firstName: "", lastName: "", chineseName: "洋紫荊基金會",
-            gender: "N/A", donorType: "Foundation", donorCategory: "Foundation",
+            gender: "N/A", donorType: "Foundation", donorCategory: "Private Foundation",
             language: "English", onshoreOffshore: "Offshore", country: "Hong Kong",
             mailingAddress: "25/F, Central Plaza, Central, HK",
             whatsapp: "", wechat: "", mobilePhone: "", officeNumber: "+852 2000 0003",
@@ -304,7 +304,7 @@
           },
           {
             donorId: "D-0004", prefix: "Mr.", firstName: "Siu Fung", lastName: "Lam", chineseName: "林少鋒",
-            gender: "Male", donorType: "Individual", donorCategory: "Community",
+            gender: "Male", donorType: "Individual", donorCategory: "Individual",
             language: "Simplified Chinese", onshoreOffshore: "Onshore", country: "Chinese Mainland",
             mailingAddress: "Room 902, Futian Business Bldg, Shenzhen",
             whatsapp: "", wechat: "siufung_sz", mobilePhone: "+86 138 0000 0004", officeNumber: "",
@@ -320,7 +320,7 @@
           },
           {
             donorId: "D-0005", prefix: "N/A", firstName: "", lastName: "", chineseName: "銀峰控股有限公司",
-            gender: "N/A", donorType: "Corporate", donorCategory: "Corporate Partner",
+            gender: "N/A", donorType: "Corporate", donorCategory: "Corporate & Corporate Foundation",
             language: "English", onshoreOffshore: "Offshore", country: "Singapore",
             mailingAddress: "10 Marina Blvd, #22-01, Singapore 018983",
             whatsapp: "+65 9000 0005", wechat: "", mobilePhone: "", officeNumber: "+65 6000 0005",
@@ -760,7 +760,7 @@
           </select>
           <select data-dfilter="category" class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)]">
             <option value="ALL">Category (All)</option>
-            ${uniq(d => d.donorCategory).map(v => `<option ${state.donorFilters.category === v ? "selected" : ""}>${v}</option>`).join("")}
+            ${["Major / HNW Individual Donors", "Private Foundation", "Corporate & Corporate Foundation", "Government", "Individual", "Other"].map(v => `<option value="${v}" ${state.donorFilters.category === v ? "selected" : ""}>${v}</option>`).join("")}
           </select>
           <select data-dfilter="rdMgr" class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)]">
             <option value="ALL">Account Manager (All)</option>
@@ -1611,6 +1611,11 @@
       "Bronze": "铜级",
       "None": "无",
       "Individual": "个人",
+      "Major / HNW Individual Donors": "大额捐赠者",
+      "Private Foundation": "私人基金会",
+      "Corporate & Corporate Foundation": "企业及企业基金会",
+      "Government": "政府",
+      "Other": "其他",
       "Foundation": "基金会",
       "Corporate": "企业",
       "Corporate Partner": "企业伙伴",
