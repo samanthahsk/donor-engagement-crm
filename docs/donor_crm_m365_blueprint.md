@@ -68,8 +68,8 @@ erDiagram
 | `DonorType` | Donor Type | Choice | `Individual`, `Corporate`, `Foundation`, `Government`, `Other` | Yes |
 | `DonorCategory` | Donor Category | Choice | `Major Donor`, `Corporate Partner`, `Foundation`, `Community`, `Individual`, `Other` | Yes |
 | `Referral` | Referral | Single line of text | Name or source of who referred the donor | Yes |
-| `OnshoreOffshore` | Onshore / Offshore | Choice | `Onshore`, `Offshore` | Yes |
-| `Country` | Country / Region | Single line of text | e.g., `Hong Kong`, `Mainland China`, `Singapore`, `UK`, `USA` | Yes |
+| `OnshoreOffshore` | Onshore / Offshore | Calculated (Text) | `=IF([Country]="Chinese Mainland","Onshore","Offshore")` — **Chinese Mainland** = `Onshore`, all others = `Offshore` | Yes |
+| `Country` | Country / Region | Single line of text | e.g., `Chinese Mainland`, `Hong Kong`, `Singapore`, `UK`, `USA` | Yes |
 | `MailingAddress` | Mailing Address | Multiple lines (plain) | Postal mailing address | No |
 | `WhatsApp` | WhatsApp | Single line of text | Optional | No |
 | `WeChat` | WeChat | Single line of text | Optional | No |
