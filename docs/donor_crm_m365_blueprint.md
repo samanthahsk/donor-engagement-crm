@@ -119,7 +119,7 @@ erDiagram
 | `NextReportDueDate` | Next Report Due Date | Date only | Powers **Report Due Alert** (Overdue / Due in 1 month) & **6-month Export** | Yes |
 | `ReportSubmitted` | Current Report Submitted | Yes/No | Default `No` | Yes |
 | `GoalAmount` | Target Goal | Currency | Project funding target | No |
-| `FundingT4` | Funding (with T4) | Single line of text | T4 funding code/reference | Yes |
+| `FundingT4` | Funding (with T4) | Single line of text | **8 characters: 4 letters + 4 numeric** (e.g., `ANAP2601`) | Yes |
 | `TotalRaised` | Total Raised | Currency | Maintained by Flow 1 | No |
 | `ProjectLead` | Project Lead | Person or Group | Single selection | Yes |
 | `Description` | Description | Multiple lines (plain) | Objectives & deliverables | No |
@@ -133,7 +133,7 @@ erDiagram
 | `Title` (renamed) | Donation Ref | Single line of text | Unique ref (e.g., `DON-2026-0001`) | Yes |
 | `Donor` | Client Number | Lookup → `Donors` | Required | Yes |
 | `Project` | Project Number | Lookup → `Projects` | Links funding to project | Yes |
-| `T4Code` | T4 Code | Single line of text | Finance T4 reference code | Yes |
+| `T4Code` | T4 Code | Single line of text | Finance T4 code — **8 characters: 4 letters + 4 numeric** (e.g., `ANAP2601`) | Yes |
 | `GiftType` | Gift Type | Choice | `One-Time`, `Recurring`, `Pledge`, `In-Kind`, `Matching Gift` | No |
 | `Amount` | Amount | Currency | Required | No |
 | `GiftDate` | Gift / Pledge Date | Date only | Required | Yes |
